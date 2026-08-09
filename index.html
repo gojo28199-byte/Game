@@ -3,36 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Arena Survivor - Advanced Edition</title>
-  <!-- Poki SDK Integration -->
+  <title>Human Arena Survivor</title>
   <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #0a0a10; font-family: 'Segoe UI', Arial, sans-serif; }
-    #gameCanvas { display: block; background: radial-gradient(circle, #1a1a2e 0%, #0f0f1b 100%); touch-action: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0b0e14; font-family: 'Segoe UI', Arial, sans-serif; }
+    #gameCanvas { display: block; background: radial-gradient(circle, #1c2331 0%, #0d1117 100%); touch-action: none; }
     
     /* UI Overlay */
-    #ui { position: absolute; top: 12px; left: 12px; right: 12px; pointer-events: none; color: #fff; z-index: 5; }
+    #ui { position: absolute; top: 12px; left: 12px; right: 12px; pointer-events: none; color: #fff; z-index: 5; display: none; }
     .bar-wrap { width: 100%; max-width: 380px; height: 14px; background: rgba(0,0,0,0.6); border-radius: 7px; overflow: hidden; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.2); }
     #hpBar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff4d4d, #ff0055); transition: width 0.1s linear; }
     #xpBar { width: 0%; height: 100%; background: linear-gradient(90deg, #00f2fe, #4facfe); transition: width 0.1s linear; }
     .stats { font-size: 13px; font-weight: 700; text-shadow: 1px 1px 3px #000; letter-spacing: 0.5px; }
 
     /* Modals */
-    .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 12, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 10; text-align: center; }
-    .modal h1 { font-size: 32px; color: #00f2fe; margin-bottom: 8px; text-shadow: 0 0 10px rgba(0,242,254,0.5); }
+    .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 14, 23, 0.93); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 10; text-align: center; }
+    .modal h1 { font-size: 36px; color: #00f2fe; margin-bottom: 8px; text-shadow: 0 0 12px rgba(0,242,254,0.5); letter-spacing: 2px; }
     .modal p { font-size: 14px; color: #aaa; margin-bottom: 20px; max-width: 80%; }
     
-    .cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 650px; padding: 10px; }
-    .card { background: #161b26; border: 2px solid #2a364f; border-radius: 12px; padding: 16px; width: 170px; cursor: pointer; transition: 0.2s; position: relative; overflow: hidden; }
-    .card:hover { transform: translateY(-4px); border-color: #00f2fe; box-shadow: 0 0 15px rgba(0,242,254,0.3); }
-    .card.ad-booster { border-color: #f1c40f; background: #262110; }
-    .card.ad-booster:hover { border-color: #f39c12; box-shadow: 0 0 15px rgba(241,196,15,0.4); }
-    .ad-badge { position: absolute; top: 6px; right: 6px; background: #f1c40f; color: #000; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
-    .card h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
-    .card p { font-size: 12px; color: #8a9ba8; margin: 0; }
+    .coin-count { font-size: 18px; font-weight: bold; color: #f1c40f; margin-bottom: 15px; }
 
-    .btn { padding: 12px 32px; font-size: 16px; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 15px rgba(0,242,254,0.4); }
+    /* Cards & Buttons */
+    .cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 650px; padding: 10px; }
+    .card { background: #161b26; border: 2px solid #2a364f; border-radius: 12px; padding: 16px; width: 170px; cursor: pointer; transition: 0.2s; position: relative; }
+    .card:hover { transform: translateY(-4px); border-color: #00f2fe; box-shadow: 0 0 15px rgba(0,242,254,0.3); }
+    .card.selected { border-color: #2ecc71; background: #132b1e; }
+    .card.ad-booster { border-color: #f1c40f; background: #262110; }
+    .ad-badge { position: absolute; top: 6px; right: 6px; background: #f1c40f; color: #000; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px; }
+    .card h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: #8a9ba8; }
+
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn { padding: 12px 30px; font-size: 16px; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 15px rgba(0,242,254,0.4); }
+    .btn-sec { background: #34495e; color: #fff; box-shadow: none; }
     .btn:hover { transform: scale(1.05); }
 
     /* Ad Overlay Simulation */
@@ -48,28 +52,44 @@
   <div id="ui">
     <div class="bar-wrap"><div id="hpBar"></div></div>
     <div class="bar-wrap"><div id="xpBar"></div></div>
-    <div class="stats">SCORE: <span id="scoreText">0</span> | LEVEL: <span id="lvlText">1</span></div>
+    <div class="stats">SCORE: <span id="scoreText">0</span> | COINS: <span id="coinText">0</span> | LEVEL: <span id="lvlText">1</span></div>
   </div>
 
-  <!-- Start Screen -->
-  <div id="startModal" class="modal">
-    <h1>ARENA SURVIVOR</h1>
-    <p>Move via Drag/Touch or WASD keys. Weapons auto-target closest hostiles.</p>
-    <button class="btn" onclick="startGame()">START MISSION</button>
+  <!-- Home Screen / Main Menu -->
+  <div id="homeModal" class="modal">
+    <h1>SOLDIER SURVIVOR</h1>
+    <p>Top-down tactical shooter. Eliminate enemy mercenaries, collect intel, and upgrade your operative.</p>
+    <div class="coin-count">COINS: <span id="menuCoins">0</span></div>
+    <div class="btn-group">
+      <button class="btn" onclick="startGame()">DEPLOI MISSION</button>
+      <button class="btn btn-sec" onclick="openShop()">SKINS SHOP</button>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shopModal" class="modal" style="display: none;">
+    <h1>OPERATIVE SKINS</h1>
+    <p>Select your operative camo pattern:</p>
+    <div class="cards" id="skinCards"></div>
+    <br>
+    <button class="btn btn-sec" onclick="closeShop()">BACK TO MENU</button>
   </div>
 
   <!-- Level Up Modal -->
   <div id="levelModal" class="modal" style="display: none;">
-    <h1>LEVEL UP!</h1>
-    <p>Select a tactical upgrade or watch an ad for a Super Booster:</p>
+    <h1>TACTICAL UPGRADE</h1>
+    <p>Select an upgrade or activate an Ad Super Booster:</p>
     <div class="cards" id="upgradeCards"></div>
   </div>
 
   <!-- Game Over Modal -->
   <div id="gameOverModal" class="modal" style="display: none;">
-    <h1 style="color: #ff4d4d;">MISSION FAILED</h1>
-    <p>Your fighter was destroyed. Final Score: <span id="finalScore">0</span></p>
-    <button class="btn" onclick="restartGame()">RETRY</button>
+    <h1 style="color: #ff4d4d;">OPERATIVE DOWN</h1>
+    <p>Final Score: <span id="finalScore">0</span> | Coins Earned: <span id="earnedCoins">0</span></p>
+    <div class="btn-group">
+      <button class="btn" onclick="restartGame()">RETRY</button>
+      <button class="btn btn-sec" onclick="returnToHome()">MAIN MENU</button>
+    </div>
   </div>
 
   <!-- Ad Overlay Simulation -->
@@ -80,29 +100,30 @@
   </div>
 
   <script>
-    // Initialize Poki SDK
     let pokiReady = false;
     if (typeof PokiSDK !== 'undefined') {
-      PokiSDK.init().then(() => {
-        pokiReady = true;
-        PokiSDK.gameLoadingFinished();
-      }).catch(() => {
-        pokiReady = false;
-      });
+      PokiSDK.init().then(() => { pokiReady = true; PokiSDK.gameLoadingFinished(); }).catch(() => {});
     }
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    const ui = document.getElementById('ui');
     const hpBar = document.getElementById('hpBar');
     const xpBar = document.getElementById('xpBar');
     const scoreText = document.getElementById('scoreText');
+    const coinText = document.getElementById('coinText');
+    const menuCoins = document.getElementById('menuCoins');
     const lvlText = document.getElementById('lvlText');
-    const startModal = document.getElementById('startModal');
+    
+    const homeModal = document.getElementById('homeModal');
+    const shopModal = document.getElementById('shopModal');
     const levelModal = document.getElementById('levelModal');
     const gameOverModal = document.getElementById('gameOverModal');
     const upgradeCards = document.getElementById('upgradeCards');
+    const skinCards = document.getElementById('skinCards');
     const finalScore = document.getElementById('finalScore');
+    const earnedCoins = document.getElementById('earnedCoins');
     const adOverlay = document.getElementById('adOverlay');
     const adTimer = document.getElementById('adTimer');
 
@@ -113,105 +134,141 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    let isPlaying = false;
-    let isPaused = false;
-    let score = 0;
-    let keys = {};
-    let touchX = null, touchY = null;
+    // Player Save Data
+    let totalCoins = parseInt(localStorage.getItem('survivor_coins') || '0');
+    let unlockedSkins = JSON.parse(localStorage.getItem('survivor_skins') || '["default"]');
+    let selectedSkin = localStorage.getItem('survivor_active_skin') || 'default';
+
+    const SKINS = {
+      default: { name: 'Standard Blue', cost: 0, body: '#0a84ff', head: '#3a99ff', vest: '#004080' },
+      green: { name: 'Jungle Camo', cost: 100, body: '#27ae60', head: '#2ecc71', vest: '#1e8449' },
+      crimson: { name: 'Cyber Red', cost: 250, body: '#c0392b', head: '#e74c3c', vest: '#922b21' },
+      gold: { name: 'Gold Spec-Ops', cost: 500, body: '#f39c12', head: '#f1c40f', vest: '#b9770e' }
+    };
+
+    let isPlaying = false, isPaused = false;
+    let score = 0, sessionCoins = 0;
+    let keys = {}, touchX = null, touchY = null;
 
     let player;
     let bullets = [], enemyBullets = [], enemies = [], gems = [];
     let spawnTimer = 0;
 
-    class Player {
-      constructor() {
-        this.x = canvas.width / 2;
-        this.y = canvas.height / 2;
-        this.radius = 16;
-        this.speed = 3.8;
-        this.maxHp = 100;
-        this.hp = 100;
-        this.level = 1;
-        this.xp = 0;
-        this.nextXp = 10;
+    class HumanSoldier {
+      constructor(x, y, isEnemy = false, type = 'standard') {
+        this.x = x; this.y = y;
+        this.isEnemy = isEnemy;
+        this.type = type;
+        this.radius = isEnemy ? (type === 'boss' ? 24 : 14) : 15;
         this.angle = 0;
 
-        this.fireRate = 18;
-        this.fireCooldown = 0;
-        this.bulletSpeed = 9;
-        this.damage = 18;
-        this.bulletCount = 1;
+        const skinData = SKINS[selectedSkin] || SKINS.default;
+
+        if (!isEnemy) {
+          this.speed = 3.6;
+          this.maxHp = 100; this.hp = 100;
+          this.level = 1; this.xp = 0; this.nextXp = 20; // SLOWER LEVEL UP PROGRESSION
+          this.fireRate = 20; this.fireCooldown = 0;
+          this.bulletSpeed = 9; this.damage = 22; this.bulletCount = 1;
+          this.colors = skinData;
+        } else {
+          // Enemies
+          if (type === 'runner') {
+            this.speed = 2.4; this.hp = 20; this.damage = 8;
+            this.colors = { body: '#e67e22', head: '#f39c12', vest: '#d35400' };
+          } else if (type === 'heavy') {
+            this.speed = 1.1; this.hp = 80; this.damage = 22;
+            this.colors = { body: '#8e44ad', head: '#9b59b6', vest: '#6c3483' };
+          } else if (type === 'boss') {
+            this.speed = 0.8; this.hp = 350; this.damage = 30;
+            this.colors = { body: '#c0392b', head: '#e74c3c', vest: '#78281f' };
+          } else {
+            this.speed = 1.6; this.hp = 35; this.damage = 12;
+            this.colors = { body: '#7f8c8d', head: '#95a5a6', vest: '#34495e' };
+          }
+        }
       }
 
       update() {
-        let dx = 0, dy = 0;
-        if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
-        if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
-        if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
+        if (!this.isEnemy) {
+          let dx = 0, dy = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
-        if (touchX !== null && touchY !== null) {
-          const diffX = touchX - this.x;
-          const diffY = touchY - this.y;
-          const dist = Math.hypot(diffX, diffY);
-          if (dist > 10) { dx = diffX / dist; dy = diffY / dist; }
-        } else if (dx !== 0 || dy !== 0) {
-          const len = Math.hypot(dx, dy);
-          dx /= len; dy /= len;
-        }
+          if (touchX !== null && touchY !== null) {
+            const diffX = touchX - this.x, diffY = touchY - this.y;
+            const dist = Math.hypot(diffX, diffY);
+            if (dist > 10) { dx = diffX / dist; dy = diffY / dist; }
+          } else if (dx !== 0 || dy !== 0) {
+            const len = Math.hypot(dx, dy); dx /= len; dy /= len;
+          }
 
-        this.x += dx * this.speed;
-        this.y += dy * this.speed;
+          this.x += dx * this.speed;
+          this.y += dy * this.speed;
+          this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+          this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
 
-        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
-        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+          const target = getClosestEnemy(this.x, this.y);
+          if (target) this.angle = Math.atan2(target.y - this.y, target.x - this.x);
 
-        const target = getClosestEnemy(this.x, this.y);
-        if (target) {
-          this.angle = Math.atan2(target.y - this.y, target.x - this.x);
-        }
-
-        this.fireCooldown++;
-        if (this.fireCooldown >= this.fireRate) {
-          this.shoot(target);
-          this.fireCooldown = 0;
+          this.fireCooldown++;
+          if (this.fireCooldown >= this.fireRate && target) {
+            this.shoot();
+            this.fireCooldown = 0;
+          }
+        } else {
+          // Enemy AI Movement
+          this.angle = Math.atan2(player.y - this.y, player.x - this.x);
+          this.x += Math.cos(this.angle) * this.speed;
+          this.y += Math.sin(this.angle) * this.speed;
         }
       }
 
-      shoot(target) {
-        if (!target) return;
-        const spread = 0.25;
+      shoot() {
+        const spread = 0.2;
         const startAngle = this.angle - ((this.bulletCount - 1) * spread) / 2;
-
         for (let i = 0; i < this.bulletCount; i++) {
-          const a = startAngle + (i * spread);
-          bullets.push(new Bullet(this.x, this.y, a, this.bulletSpeed, this.damage, false));
+          bullets.push(new Bullet(this.x, this.y, startAngle + (i * spread), this.bulletSpeed, this.damage));
         }
       }
 
+      // Render Top-Down Human Character
       draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
-
-        // Thruster glow
-        ctx.beginPath();
-        ctx.arc(-8, 0, 8, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 242, 254, 0.4)';
-        ctx.fill();
-
-        // Hull Body
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#0a84ff';
-        ctx.fill();
-        ctx.strokeStyle = '#5ac8fa';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Rotating Turret
         ctx.rotate(this.angle);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, -3, 18, 6);
+
+        // Shoulders / Arms
+        ctx.fillStyle = this.colors.body;
+        ctx.beginPath();
+        ctx.ellipse(-2, 0, this.radius * 0.7, this.radius * 1.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tactical Vest / Back
+        ctx.fillStyle = this.colors.vest;
+        ctx.fillRect(-this.radius * 0.6, -this.radius * 0.7, this.radius * 0.8, this.radius * 1.4);
+
+        // Hands holding Weapon
+        ctx.fillStyle = '#f1c40f'; // Skin tone hands
+        ctx.beginPath();
+        ctx.arc(10, 6, 3, 0, Math.PI * 2);
+        ctx.arc(14, -2, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rifle / Gun Barrel
+        ctx.fillStyle = '#111';
+        ctx.fillRect(4, 2, 16, 4);
+
+        // Helmet / Head (Center Top View)
+        ctx.fillStyle = this.colors.head;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
         ctx.restore();
       }
@@ -221,7 +278,8 @@
         if (this.xp >= this.nextXp) {
           this.xp -= this.nextXp;
           this.level++;
-          this.nextXp = Math.floor(this.nextXp * 1.5);
+          // Slower exponential scaling for levels
+          this.nextXp = Math.floor(this.nextXp * 1.35 + 10);
           triggerLevelUp();
         }
         updateUI();
@@ -229,96 +287,23 @@
     }
 
     class Bullet {
-      constructor(x, y, angle, speed, damage, isEnemy = false) {
+      constructor(x, y, angle, speed, damage) {
         this.x = x; this.y = y;
         this.vx = Math.cos(angle) * speed;
         this.vy = Math.sin(angle) * speed;
-        this.radius = isEnemy ? 5 : 4;
-        this.damage = damage;
-        this.isEnemy = isEnemy;
+        this.radius = 3; this.damage = damage;
       }
       update() { this.x += this.vx; this.y += this.vy; }
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.isEnemy ? '#ff3b30' : '#ffcc00';
-        ctx.fill();
-      }
-    }
-
-    class Enemy {
-      constructor(x, y, type) {
-        this.x = x; this.y = y;
-        this.type = type; // 'chaser', 'runner', 'tank', 'spitter', 'boss'
-        this.shootTimer = 0;
-
-        const levelMult = 1 + (player.level - 1) * 0.25;
-
-        if (type === 'runner') {
-          this.radius = 10; this.speed = 2.8; this.hp = 15 * levelMult; this.color = '#ffcc00'; this.damage = 8;
-        } else if (type === 'tank') {
-          this.radius = 22; this.speed = 0.9; this.hp = 70 * levelMult; this.color = '#af52de'; this.damage = 20;
-        } else if (type === 'spitter') {
-          this.radius = 14; this.speed = 1.3; this.hp = 30 * levelMult; this.color = '#ff9500'; this.damage = 10;
-        } else if (type === 'boss') {
-          this.radius = 35; this.speed = 0.7; this.hp = 300 * levelMult; this.color = '#ff2d55'; this.damage = 30;
-        } else {
-          // chaser
-          this.radius = 13; this.speed = 1.6; this.hp = 25 * levelMult; this.color = '#ff3b30'; this.damage = 12;
-        }
-      }
-
-      update() {
-        const angle = Math.atan2(player.y - this.y, player.x - this.x);
-        this.x += Math.cos(angle) * this.speed;
-        this.y += Math.sin(angle) * this.speed;
-
-        // Ranged attack for Spitter and Boss
-        if (this.type === 'spitter' || this.type === 'boss') {
-          this.shootTimer++;
-          const fireInterval = this.type === 'boss' ? 50 : 90;
-          if (this.shootTimer >= fireInterval) {
-            enemyBullets.push(new Bullet(this.x, this.y, angle, 4.5, this.damage, true));
-            this.shootTimer = 0;
-          }
-        }
-      }
-
-      draw() {
-        ctx.save();
-        ctx.translate(this.x, this.y);
-
-        if (this.type === 'runner') {
-          // Fast Bug Shape
-          ctx.beginPath();
-          ctx.moveTo(12, 0); ctx.lineTo(-10, -8); ctx.lineTo(-10, 8);
-          ctx.fillStyle = this.color; ctx.fill();
-        } else if (this.type === 'tank') {
-          // Square Shield
-          ctx.fillStyle = this.color;
-          ctx.fillRect(-this.radius, -this.radius, this.radius * 2, this.radius * 2);
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-          ctx.strokeRect(-this.radius, -this.radius, this.radius * 2, this.radius * 2);
-        } else if (this.type === 'boss') {
-          // Boss Star / Aura
-          ctx.beginPath();
-          ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-          ctx.fillStyle = this.color; ctx.fill();
-          ctx.strokeStyle = '#ffcc00'; ctx.lineWidth = 4; ctx.stroke();
-        } else {
-          // Standard Diamond / Circle
-          ctx.beginPath();
-          ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-          ctx.fillStyle = this.color; ctx.fill();
-        }
-
-        ctx.restore();
+        ctx.fillStyle = '#f1c40f'; ctx.fill();
       }
     }
 
     class Gem {
       constructor(x, y, value) {
-        this.x = x; this.y = y; this.value = value; this.radius = 5;
+        this.x = x; this.y = y; this.value = value; this.radius = 4;
       }
       draw() {
         ctx.beginPath();
@@ -346,57 +331,70 @@
         y = Math.random() < 0.5 ? -30 : canvas.height + 30;
       }
 
-      // Unlock harder enemies based on level progression
-      let types = ['chaser'];
-      if (player.level >= 2) types.push('runner');
-      if (player.level >= 3) types.push('tank');
-      if (player.level >= 4) types.push('spitter');
-      
-      // Boss spawns every 5 levels
-      if (player.level % 5 === 0 && enemies.filter(e => e.type === 'boss').length === 0) {
-        types = ['boss'];
-      }
+      // Smooth gradual enemy unlock
+      let type = 'standard';
+      const r = Math.random();
+      if (player.level >= 2 && r > 0.6) type = 'runner';
+      if (player.level >= 4 && r > 0.8) type = 'heavy';
+      if (player.level >= 7 && r > 0.95 && enemies.filter(e => e.type === 'boss').length === 0) type = 'boss';
 
-      const chosenType = types[Math.floor(Math.random() * types.length)];
-      enemies.push(new Enemy(x, y, chosenType));
+      enemies.push(new HumanSoldier(x, y, true, type));
     }
 
     function updateUI() {
       hpBar.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
       xpBar.style.width = `${(player.xp / player.nextXp) * 100}%`;
       scoreText.innerText = score;
+      coinText.innerText = totalCoins + sessionCoins;
       lvlText.innerText = player.level;
     }
 
-    function applyBoosterWithAd(actionCallback) {
-      levelModal.style.display = 'none';
+    function updateMenuCoins() {
+      menuCoins.innerText = totalCoins;
+    }
 
-      const applyReward = () => {
-        actionCallback();
-        isPaused = false;
-        updateUI();
-        if (pokiReady) PokiSDK.gameplayStart();
-      };
+    function openShop() {
+      homeModal.style.display = 'none';
+      shopModal.style.display = 'flex';
+      renderShop();
+    }
 
-      if (pokiReady) {
-        PokiSDK.gameplayStop();
-        PokiSDK.rewardedBreak(() => {}).then((success) => {
-          applyReward();
-        });
-      } else {
-        // Fallback Ad Simulation Overlay for local/testing
-        adOverlay.style.display = 'flex';
-        let left = 3;
-        adTimer.innerText = left;
-        const timer = setInterval(() => {
-          left--;
-          adTimer.innerText = left;
-          if (left <= 0) {
-            clearInterval(timer);
-            adOverlay.style.display = 'none';
-            applyReward();
+    function closeShop() {
+      shopModal.style.display = 'none';
+      homeModal.style.display = 'flex';
+      updateMenuCoins();
+    }
+
+    function renderShop() {
+      skinCards.innerHTML = '';
+      for (let key in SKINS) {
+        const skin = SKINS[key];
+        const isUnlocked = unlockedSkins.includes(key);
+        const isSelected = selectedSkin === key;
+
+        const card = document.createElement('div');
+        card.className = `card ${isSelected ? 'selected' : ''}`;
+        card.innerHTML = `
+          <h3>${skin.name}</h3>
+          <p>${isUnlocked ? (isSelected ? 'EQUIPPED' : 'UNLOCKED') : skin.cost + ' COINS'}</p>
+        `;
+        card.onclick = () => {
+          if (isUnlocked) {
+            selectedSkin = key;
+            localStorage.setItem('survivor_active_skin', key);
+            renderShop();
+          } else if (totalCoins >= skin.cost) {
+            totalCoins -= skin.cost;
+            unlockedSkins.push(key);
+            selectedSkin = key;
+            localStorage.setItem('survivor_coins', totalCoins.toString());
+            localStorage.setItem('survivor_skins', JSON.stringify(unlockedSkins));
+            localStorage.setItem('survivor_active_skin', key);
+            renderShop();
+            updateMenuCoins();
           }
-        }, 1000);
+        };
+        skinCards.appendChild(card);
       }
     }
 
@@ -406,24 +404,16 @@
       upgradeCards.innerHTML = '';
 
       const upgrades = [
-        { name: 'Damage +20%', desc: 'Increase bullet firepower', isAd: false, act: () => player.damage *= 1.2 },
-        { name: 'Fire Rate +15%', desc: 'Shoot faster bullets', isAd: false, act: () => player.fireRate = Math.max(4, player.fireRate * 0.85) },
-        { name: 'Health Restore', desc: 'Restore 35 HP', isAd: false, act: () => player.hp = Math.min(player.maxHp, player.hp + 35) },
-        { name: 'SUPER: +2 Bullets', desc: 'Watch Ad for massive multishot', isAd: true, act: () => player.bulletCount += 2 },
-        { name: 'SUPER: Overdrive', desc: 'Watch Ad for +50% Speed & +50% Damage', isAd: true, act: () => { player.speed *= 1.5; player.damage *= 1.5; } }
+        { name: 'Firepower +20%', desc: '+20% bullet damage', isAd: false, act: () => player.damage *= 1.2 },
+        { name: 'Fire Rate +15%', desc: 'Faster automatic shooting', isAd: false, act: () => player.fireRate = Math.max(6, player.fireRate * 0.85) },
+        { name: 'Field Medic', desc: 'Restore 40 HP instantly', isAd: false, act: () => player.hp = Math.min(player.maxHp, player.hp + 40) },
+        { name: 'SUPER: +2 Barrels', desc: 'Watch Ad for +2 Multishot', isAd: true, act: () => player.bulletCount += 2 }
       ];
 
-      // Select 3 random options, ensuring at least one Ad Booster
-      const shuffled = upgrades.sort(() => 0.5 - Math.random()).slice(0, 3);
-
-      shuffled.forEach(upg => {
+      upgrades.forEach(upg => {
         const card = document.createElement('div');
         card.className = `card ${upg.isAd ? 'ad-booster' : ''}`;
-        card.innerHTML = `
-          ${upg.isAd ? '<div class="ad-badge">AD BOOST</div>' : ''}
-          <h3>${upg.name}</h3>
-          <p>${upg.desc}</p>
-        `;
+        card.innerHTML = `${upg.isAd ? '<div class="ad-badge">AD BOOST</div>' : ''}<h3>${upg.name}</h3><p>${upg.desc}</p>`;
         card.onclick = () => {
           if (upg.isAd) {
             applyBoosterWithAd(upg.act);
@@ -441,18 +431,45 @@
       levelModal.style.display = 'flex';
     }
 
+    function applyBoosterWithAd(actionCallback) {
+      levelModal.style.display = 'none';
+      const applyReward = () => {
+        actionCallback();
+        isPaused = false;
+        updateUI();
+        if (pokiReady) PokiSDK.gameplayStart();
+      };
+
+      if (pokiReady) {
+        PokiSDK.rewardedBreak(() => {}).then(() => applyReward());
+      } else {
+        adOverlay.style.display = 'flex';
+        let left = 3; adTimer.innerText = left;
+        const timer = setInterval(() => {
+          left--; adTimer.innerText = left;
+          if (left <= 0) { clearInterval(timer); adOverlay.style.display = 'none'; applyReward(); }
+        }, 1000);
+      }
+    }
+
     function gameOver() {
       isPlaying = false;
+      totalCoins += sessionCoins;
+      localStorage.setItem('survivor_coins', totalCoins.toString());
       if (pokiReady) PokiSDK.gameplayStop();
+
       finalScore.innerText = score;
+      earnedCoins.innerText = sessionCoins;
+      ui.style.display = 'none';
       gameOverModal.style.display = 'flex';
     }
 
     function startGame() {
-      startModal.style.display = 'none';
-      player = new Player();
+      homeModal.style.display = 'none';
+      ui.style.display = 'block';
+      player = new HumanSoldier(canvas.width / 2, canvas.height / 2, false);
       bullets = []; enemyBullets = []; enemies = []; gems = [];
-      score = 0;
+      score = 0; sessionCoins = 0;
       isPlaying = true; isPaused = false;
       if (pokiReady) PokiSDK.gameplayStart();
       updateUI();
@@ -464,21 +481,29 @@
       startGame();
     }
 
+    function returnToHome() {
+      gameOverModal.style.display = 'none';
+      homeModal.style.display = 'flex';
+      updateMenuCoins();
+    }
+
+    // Input Events
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
-
     canvas.addEventListener('pointerdown', e => { touchX = e.clientX; touchY = e.clientY; });
     canvas.addEventListener('pointermove', e => { if (touchX !== null) { touchX = e.clientX; touchY = e.clientY; } });
     canvas.addEventListener('pointerup', () => { touchX = null; touchY = null; });
 
+    // Main Loop
     function gameLoop() {
       if (!isPlaying) return;
 
       if (!isPaused) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+        // Slowed down spawn rate scaling
         spawnTimer++;
-        if (spawnTimer > Math.max(12, 50 - player.level * 3)) {
+        if (spawnTimer > Math.max(20, 65 - player.level * 2)) {
           spawnEnemy();
           spawnTimer = 0;
         }
@@ -486,7 +511,7 @@
         player.update();
         player.draw();
 
-        // Player Bullets
+        // Bullets vs Enemies
         for (let i = bullets.length - 1; i >= 0; i--) {
           let b = bullets[i];
           b.update(); b.draw();
@@ -501,8 +526,9 @@
               e.hp -= b.damage;
               bullets.splice(i, 1);
               if (e.hp <= 0) {
-                gems.push(new Gem(e.x, e.y, e.type === 'boss' ? 50 : 8));
-                score += e.type === 'boss' ? 200 : 15;
+                gems.push(new Gem(e.x, e.y, e.type === 'boss' ? 40 : 10));
+                score += e.type === 'boss' ? 150 : 10;
+                sessionCoins += e.type === 'boss' ? 25 : 2;
                 enemies.splice(j, 1);
                 updateUI();
               }
@@ -511,24 +537,12 @@
           }
         }
 
-        // Enemy Bullets
-        for (let i = enemyBullets.length - 1; i >= 0; i--) {
-          let eb = enemyBullets[i];
-          eb.update(); eb.draw();
-          if (Math.hypot(eb.x - player.x, eb.y - player.y) < eb.radius + player.radius) {
-            player.hp -= eb.damage;
-            enemyBullets.splice(i, 1);
-            updateUI();
-            if (player.hp <= 0) gameOver();
-          }
-        }
-
-        // Enemies
+        // Enemies vs Player
         for (let i = enemies.length - 1; i >= 0; i--) {
           let e = enemies[i];
           e.update(); e.draw();
           if (Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
-            player.hp -= e.damage * 0.04;
+            player.hp -= e.damage * 0.03;
             updateUI();
             if (player.hp <= 0) gameOver();
           }
@@ -545,6 +559,9 @@
 
       requestAnimationFrame(gameLoop);
     }
+
+    // Initialize Home Screen
+    updateMenuCoins();
   </script>
 </body>
 </html>
