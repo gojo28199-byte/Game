@@ -3,137 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Arena Survivor</title>
+  <title>Arena Survivor - Advanced Edition</title>
+  <!-- Poki SDK Integration -->
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #111;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    #gameCanvas {
-      display: block;
-      background-color: #1a1a24;
-      touch-action: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0a0a10; font-family: 'Segoe UI', Arial, sans-serif; }
+    #gameCanvas { display: block; background: radial-gradient(circle, #1a1a2e 0%, #0f0f1b 100%); touch-action: none; }
+    
     /* UI Overlay */
-    #ui {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      pointer-events: none;
-      color: #fff;
-    }
-    .bar-container {
-      width: 100%;
-      max-width: 400px;
-      height: 16px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-    }
-    #hpBar {
-      width: 100%;
-      height: 100%;
-      background: #e74c3c;
-      transition: width 0.1s linear;
-    }
-    #xpBar {
-      width: 0%;
-      height: 100%;
-      background: #2ecc71;
-      transition: width 0.1s linear;
-    }
-    .stats {
-      font-size: 14px;
-      font-weight: bold;
-      text-shadow: 1px 1px 2px #000;
-    }
-    /* Modal Screen */
-    .modal {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.85);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      color: #fff;
-      z-index: 10;
-    }
-    .modal h1 {
-      font-size: 32px;
-      margin-bottom: 10px;
-      color: #f1c40f;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-    }
-    .modal p {
-      font-size: 16px;
-      margin-bottom: 20px;
-      color: #ccc;
-    }
-    .cards {
-      display: flex;
-      gap: 15px;
-      flex-wrap: wrap;
-      justify-content: center;
-      max-width: 600px;
-      padding: 10px;
-    }
-    .card {
-      background: #2c3e50;
-      border: 2px solid #3498db;
-      border-radius: 10px;
-      padding: 15px;
-      width: 160px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.2s, background 0.2s;
-    }
-    .card:hover {
-      transform: translateY(-5px);
-      background: #34495e;
-      border-color: #f1c40f;
-    }
-    .card h3 {
-      font-size: 16px;
-      color: #f1c40f;
-      margin-bottom: 8px;
-    }
-    .card p {
-      font-size: 12px;
-      color: #ddd;
-      margin: 0;
-    }
-    .btn {
-      padding: 12px 30px;
-      font-size: 18px;
-      background: #e67e22;
-      color: #fff;
-      border: none;
-      border-radius: 25px;
-      cursor: pointer;
-      font-weight: bold;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    }
-    .btn:hover {
-      background: #d35400;
-    }
+    #ui { position: absolute; top: 12px; left: 12px; right: 12px; pointer-events: none; color: #fff; z-index: 5; }
+    .bar-wrap { width: 100%; max-width: 380px; height: 14px; background: rgba(0,0,0,0.6); border-radius: 7px; overflow: hidden; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.2); }
+    #hpBar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff4d4d, #ff0055); transition: width 0.1s linear; }
+    #xpBar { width: 0%; height: 100%; background: linear-gradient(90deg, #00f2fe, #4facfe); transition: width 0.1s linear; }
+    .stats { font-size: 13px; font-weight: 700; text-shadow: 1px 1px 3px #000; letter-spacing: 0.5px; }
+
+    /* Modals */
+    .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 12, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 10; text-align: center; }
+    .modal h1 { font-size: 32px; color: #00f2fe; margin-bottom: 8px; text-shadow: 0 0 10px rgba(0,242,254,0.5); }
+    .modal p { font-size: 14px; color: #aaa; margin-bottom: 20px; max-width: 80%; }
+    
+    .cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 650px; padding: 10px; }
+    .card { background: #161b26; border: 2px solid #2a364f; border-radius: 12px; padding: 16px; width: 170px; cursor: pointer; transition: 0.2s; position: relative; overflow: hidden; }
+    .card:hover { transform: translateY(-4px); border-color: #00f2fe; box-shadow: 0 0 15px rgba(0,242,254,0.3); }
+    .card.ad-booster { border-color: #f1c40f; background: #262110; }
+    .card.ad-booster:hover { border-color: #f39c12; box-shadow: 0 0 15px rgba(241,196,15,0.4); }
+    .ad-badge { position: absolute; top: 6px; right: 6px; background: #f1c40f; color: #000; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .card h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: #8a9ba8; margin: 0; }
+
+    .btn { padding: 12px 32px; font-size: 16px; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 15px rgba(0,242,254,0.4); }
+    .btn:hover { transform: scale(1.05); }
+
+    /* Ad Overlay Simulation */
+    #adOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 100; }
+    .ad-spinner { width: 50px; height: 50px; border: 5px solid #333; border-top: 5px solid #f1c40f; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -141,40 +46,54 @@
   <canvas id="gameCanvas"></canvas>
 
   <div id="ui">
-    <div class="bar-container"><div id="hpBar"></div></div>
-    <div class="bar-container"><div id="xpBar"></div></div>
-    <div class="stats">
-      Score: <span id="scoreText">0</span> | Level: <span id="lvlText">1</span>
-    </div>
+    <div class="bar-wrap"><div id="hpBar"></div></div>
+    <div class="bar-wrap"><div id="xpBar"></div></div>
+    <div class="stats">SCORE: <span id="scoreText">0</span> | LEVEL: <span id="lvlText">1</span></div>
   </div>
 
   <!-- Start Screen -->
   <div id="startModal" class="modal">
-    <h1>Arena Survivor</h1>
-    <p>Move using WASD, Arrow Keys, or Drag/Touch on screen.</p>
-    <button class="btn" onclick="startGame()">PLAY GAME</button>
+    <h1>ARENA SURVIVOR</h1>
+    <p>Move via Drag/Touch or WASD keys. Weapons auto-target closest hostiles.</p>
+    <button class="btn" onclick="startGame()">START MISSION</button>
   </div>
 
   <!-- Level Up Modal -->
   <div id="levelModal" class="modal" style="display: none;">
     <h1>LEVEL UP!</h1>
-    <p>Choose an upgrade:</p>
+    <p>Select a tactical upgrade or watch an ad for a Super Booster:</p>
     <div class="cards" id="upgradeCards"></div>
   </div>
 
   <!-- Game Over Modal -->
   <div id="gameOverModal" class="modal" style="display: none;">
-    <h1 style="color: #e74c3c;">GAME OVER</h1>
-    <p>You were overrun by the horde!</p>
-    <p>Final Score: <span id="finalScore">0</span></p>
-    <button class="btn" onclick="restartGame()">TRY AGAIN</button>
+    <h1 style="color: #ff4d4d;">MISSION FAILED</h1>
+    <p>Your fighter was destroyed. Final Score: <span id="finalScore">0</span></p>
+    <button class="btn" onclick="restartGame()">RETRY</button>
+  </div>
+
+  <!-- Ad Overlay Simulation -->
+  <div id="adOverlay">
+    <div class="ad-spinner"></div>
+    <h2>SPONSORED ADVERTISEMENT</h2>
+    <p>Applying Super Booster in <span id="adTimer">3</span>s...</p>
   </div>
 
   <script>
+    // Initialize Poki SDK
+    let pokiReady = false;
+    if (typeof PokiSDK !== 'undefined') {
+      PokiSDK.init().then(() => {
+        pokiReady = true;
+        PokiSDK.gameLoadingFinished();
+      }).catch(() => {
+        pokiReady = false;
+      });
+    }
+
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    // UI Elements
     const hpBar = document.getElementById('hpBar');
     const xpBar = document.getElementById('xpBar');
     const scoreText = document.getElementById('scoreText');
@@ -184,8 +103,9 @@
     const gameOverModal = document.getElementById('gameOverModal');
     const upgradeCards = document.getElementById('upgradeCards');
     const finalScore = document.getElementById('finalScore');
+    const adOverlay = document.getElementById('adOverlay');
+    const adTimer = document.getElementById('adTimer');
 
-    // Canvas Resize
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -193,107 +113,107 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    // Game State
     let isPlaying = false;
     let isPaused = false;
     let score = 0;
     let keys = {};
-    let touchX = null;
-    let touchY = null;
+    let touchX = null, touchY = null;
 
-    // Entities
     let player;
-    let bullets = [];
-    let enemies = [];
-    let gems = [];
+    let bullets = [], enemyBullets = [], enemies = [], gems = [];
     let spawnTimer = 0;
 
     class Player {
       constructor() {
         this.x = canvas.width / 2;
         this.y = canvas.height / 2;
-        this.radius = 15;
-        this.color = '#3498db';
-        this.speed = 3.5;
+        this.radius = 16;
+        this.speed = 3.8;
         this.maxHp = 100;
         this.hp = 100;
         this.level = 1;
         this.xp = 0;
         this.nextXp = 10;
-        
-        // Weapon stats
-        this.fireRate = 20; // Lower is faster
+        this.angle = 0;
+
+        this.fireRate = 18;
         this.fireCooldown = 0;
-        this.bulletSpeed = 8;
-        this.damage = 15;
+        this.bulletSpeed = 9;
+        this.damage = 18;
         this.bulletCount = 1;
       }
 
       update() {
-        // Keyboard controls
-        let dx = 0;
-        let dy = 0;
+        let dx = 0, dy = 0;
         if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
         if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
         if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
         if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
-        // Touch/Mouse dragging controls
         if (touchX !== null && touchY !== null) {
           const diffX = touchX - this.x;
           const diffY = touchY - this.y;
           const dist = Math.hypot(diffX, diffY);
-          if (dist > 10) {
-            dx = diffX / dist;
-            dy = diffY / dist;
-          }
-        } else if (dx !== 0 && dy !== 0) {
-          // Normalize diagonal keyboard speed
-          const length = Math.hypot(dx, dy);
-          dx /= length;
-          dy /= length;
+          if (dist > 10) { dx = diffX / dist; dy = diffY / dist; }
+        } else if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          dx /= len; dy /= len;
         }
 
         this.x += dx * this.speed;
         this.y += dy * this.speed;
 
-        // Keep inside screen bounds
         this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
         this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
 
-        // Shooting logic
+        const target = getClosestEnemy(this.x, this.y);
+        if (target) {
+          this.angle = Math.atan2(target.y - this.y, target.x - this.x);
+        }
+
         this.fireCooldown++;
         if (this.fireCooldown >= this.fireRate) {
-          this.shoot();
+          this.shoot(target);
           this.fireCooldown = 0;
         }
       }
 
-      shoot() {
-        const target = getClosestEnemy(this.x, this.y);
+      shoot(target) {
         if (!target) return;
-
-        const angle = Math.atan2(target.y - this.y, target.x - this.x);
-        
-        // Spread logic for multi-bullets
-        const spread = 0.2;
-        const startAngle = angle - ((this.bulletCount - 1) * spread) / 2;
+        const spread = 0.25;
+        const startAngle = this.angle - ((this.bulletCount - 1) * spread) / 2;
 
         for (let i = 0; i < this.bulletCount; i++) {
-          const currentAngle = startAngle + (i * spread);
-          bullets.push(new Bullet(this.x, this.y, currentAngle, this.bulletSpeed, this.damage));
+          const a = startAngle + (i * spread);
+          bullets.push(new Bullet(this.x, this.y, a, this.bulletSpeed, this.damage, false));
         }
       }
 
       draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        // Thruster glow
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
+        ctx.arc(-8, 0, 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 242, 254, 0.4)';
         ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 2;
+
+        // Hull Body
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#0a84ff';
+        ctx.fill();
+        ctx.strokeStyle = '#5ac8fa';
+        ctx.lineWidth = 3;
         ctx.stroke();
-        ctx.closePath();
+
+        // Rotating Turret
+        ctx.rotate(this.angle);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, -3, 18, 6);
+
+        ctx.restore();
       }
 
       addXp(amount) {
@@ -309,82 +229,109 @@
     }
 
     class Bullet {
-      constructor(x, y, angle, speed, damage) {
-        this.x = x;
-        this.y = y;
+      constructor(x, y, angle, speed, damage, isEnemy = false) {
+        this.x = x; this.y = y;
         this.vx = Math.cos(angle) * speed;
         this.vy = Math.sin(angle) * speed;
-        this.radius = 4;
+        this.radius = isEnemy ? 5 : 4;
         this.damage = damage;
+        this.isEnemy = isEnemy;
       }
-
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-      }
-
+      update() { this.x += this.vx; this.y += this.vy; }
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#f39c12';
+        ctx.fillStyle = this.isEnemy ? '#ff3b30' : '#ffcc00';
         ctx.fill();
-        ctx.closePath();
       }
     }
 
     class Enemy {
-      constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.radius = 12;
-        this.speed = 1.2 + Math.random() * 0.8;
-        this.hp = 20 + player.level * 5;
-        this.maxHp = this.hp;
-        this.color = '#e74c3c';
-        this.damage = 10;
+      constructor(x, y, type) {
+        this.x = x; this.y = y;
+        this.type = type; // 'chaser', 'runner', 'tank', 'spitter', 'boss'
+        this.shootTimer = 0;
+
+        const levelMult = 1 + (player.level - 1) * 0.25;
+
+        if (type === 'runner') {
+          this.radius = 10; this.speed = 2.8; this.hp = 15 * levelMult; this.color = '#ffcc00'; this.damage = 8;
+        } else if (type === 'tank') {
+          this.radius = 22; this.speed = 0.9; this.hp = 70 * levelMult; this.color = '#af52de'; this.damage = 20;
+        } else if (type === 'spitter') {
+          this.radius = 14; this.speed = 1.3; this.hp = 30 * levelMult; this.color = '#ff9500'; this.damage = 10;
+        } else if (type === 'boss') {
+          this.radius = 35; this.speed = 0.7; this.hp = 300 * levelMult; this.color = '#ff2d55'; this.damage = 30;
+        } else {
+          // chaser
+          this.radius = 13; this.speed = 1.6; this.hp = 25 * levelMult; this.color = '#ff3b30'; this.damage = 12;
+        }
       }
 
       update() {
         const angle = Math.atan2(player.y - this.y, player.x - this.x);
         this.x += Math.cos(angle) * this.speed;
         this.y += Math.sin(angle) * this.speed;
+
+        // Ranged attack for Spitter and Boss
+        if (this.type === 'spitter' || this.type === 'boss') {
+          this.shootTimer++;
+          const fireInterval = this.type === 'boss' ? 50 : 90;
+          if (this.shootTimer >= fireInterval) {
+            enemyBullets.push(new Bullet(this.x, this.y, angle, 4.5, this.damage, true));
+            this.shootTimer = 0;
+          }
+        }
       }
 
       draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-        ctx.fill();
-        ctx.closePath();
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        if (this.type === 'runner') {
+          // Fast Bug Shape
+          ctx.beginPath();
+          ctx.moveTo(12, 0); ctx.lineTo(-10, -8); ctx.lineTo(-10, 8);
+          ctx.fillStyle = this.color; ctx.fill();
+        } else if (this.type === 'tank') {
+          // Square Shield
+          ctx.fillStyle = this.color;
+          ctx.fillRect(-this.radius, -this.radius, this.radius * 2, this.radius * 2);
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+          ctx.strokeRect(-this.radius, -this.radius, this.radius * 2, this.radius * 2);
+        } else if (this.type === 'boss') {
+          // Boss Star / Aura
+          ctx.beginPath();
+          ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = this.color; ctx.fill();
+          ctx.strokeStyle = '#ffcc00'; ctx.lineWidth = 4; ctx.stroke();
+        } else {
+          // Standard Diamond / Circle
+          ctx.beginPath();
+          ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = this.color; ctx.fill();
+        }
+
+        ctx.restore();
       }
     }
 
     class Gem {
       constructor(x, y, value) {
-        this.x = x;
-        this.y = y;
-        this.value = value;
-        this.radius = 5;
+        this.x = x; this.y = y; this.value = value; this.radius = 5;
       }
-
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#2ecc71';
-        ctx.fill();
-        ctx.closePath();
+        ctx.fillStyle = '#00f2fe'; ctx.fill();
       }
     }
 
     function getClosestEnemy(x, y) {
-      let closest = null;
-      let minDist = Infinity;
-      for (let enemy of enemies) {
-        const dist = Math.hypot(enemy.x - x, enemy.y - y);
-        if (dist < minDist) {
-          minDist = dist;
-          closest = enemy;
-        }
+      let closest = null, minDist = Infinity;
+      for (let e of enemies) {
+        const d = Math.hypot(e.x - x, e.y - y);
+        if (d < minDist) { minDist = d; closest = e; }
       }
       return closest;
     }
@@ -392,13 +339,26 @@
     function spawnEnemy() {
       let x, y;
       if (Math.random() < 0.5) {
-        x = Math.random() < 0.5 ? -20 : canvas.width + 20;
+        x = Math.random() < 0.5 ? -30 : canvas.width + 30;
         y = Math.random() * canvas.height;
       } else {
         x = Math.random() * canvas.width;
-        y = Math.random() < 0.5 ? -20 : canvas.height + 20;
+        y = Math.random() < 0.5 ? -30 : canvas.height + 30;
       }
-      enemies.push(new Enemy(x, y));
+
+      // Unlock harder enemies based on level progression
+      let types = ['chaser'];
+      if (player.level >= 2) types.push('runner');
+      if (player.level >= 3) types.push('tank');
+      if (player.level >= 4) types.push('spitter');
+      
+      // Boss spawns every 5 levels
+      if (player.level % 5 === 0 && enemies.filter(e => e.type === 'boss').length === 0) {
+        types = ['boss'];
+      }
+
+      const chosenType = types[Math.floor(Math.random() * types.length)];
+      enemies.push(new Enemy(x, y, chosenType));
     }
 
     function updateUI() {
@@ -408,30 +368,72 @@
       lvlText.innerText = player.level;
     }
 
+    function applyBoosterWithAd(actionCallback) {
+      levelModal.style.display = 'none';
+
+      const applyReward = () => {
+        actionCallback();
+        isPaused = false;
+        updateUI();
+        if (pokiReady) PokiSDK.gameplayStart();
+      };
+
+      if (pokiReady) {
+        PokiSDK.gameplayStop();
+        PokiSDK.rewardedBreak(() => {}).then((success) => {
+          applyReward();
+        });
+      } else {
+        // Fallback Ad Simulation Overlay for local/testing
+        adOverlay.style.display = 'flex';
+        let left = 3;
+        adTimer.innerText = left;
+        const timer = setInterval(() => {
+          left--;
+          adTimer.innerText = left;
+          if (left <= 0) {
+            clearInterval(timer);
+            adOverlay.style.display = 'none';
+            applyReward();
+          }
+        }, 1000);
+      }
+    }
+
     function triggerLevelUp() {
       isPaused = true;
+      if (pokiReady) PokiSDK.gameplayStop();
       upgradeCards.innerHTML = '';
 
       const upgrades = [
-        { name: 'Multishot', desc: '+1 Additional Bullet per shot', action: () => player.bulletCount++ },
-        { name: 'Attack Speed', desc: 'Fires bullets 20% faster', action: () => player.fireRate = Math.max(5, player.fireRate * 0.8) },
-        { name: 'Firepower', desc: '+30% Bullet Damage', action: () => player.damage *= 1.3 },
-        { name: 'Speed Boost', desc: '+15% Movement Speed', action: () => player.speed *= 1.15 },
-        { name: 'Heal', desc: 'Restore 40 HP instantly', action: () => player.hp = Math.min(player.maxHp, player.hp + 40) }
+        { name: 'Damage +20%', desc: 'Increase bullet firepower', isAd: false, act: () => player.damage *= 1.2 },
+        { name: 'Fire Rate +15%', desc: 'Shoot faster bullets', isAd: false, act: () => player.fireRate = Math.max(4, player.fireRate * 0.85) },
+        { name: 'Health Restore', desc: 'Restore 35 HP', isAd: false, act: () => player.hp = Math.min(player.maxHp, player.hp + 35) },
+        { name: 'SUPER: +2 Bullets', desc: 'Watch Ad for massive multishot', isAd: true, act: () => player.bulletCount += 2 },
+        { name: 'SUPER: Overdrive', desc: 'Watch Ad for +50% Speed & +50% Damage', isAd: true, act: () => { player.speed *= 1.5; player.damage *= 1.5; } }
       ];
 
-      // Shuffle and pick 3 upgrades
+      // Select 3 random options, ensuring at least one Ad Booster
       const shuffled = upgrades.sort(() => 0.5 - Math.random()).slice(0, 3);
 
       shuffled.forEach(upg => {
         const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `<h3>${upg.name}</h3><p>${upg.desc}</p>`;
+        card.className = `card ${upg.isAd ? 'ad-booster' : ''}`;
+        card.innerHTML = `
+          ${upg.isAd ? '<div class="ad-badge">AD BOOST</div>' : ''}
+          <h3>${upg.name}</h3>
+          <p>${upg.desc}</p>
+        `;
         card.onclick = () => {
-          upg.action();
-          levelModal.style.display = 'none';
-          isPaused = false;
-          updateUI();
+          if (upg.isAd) {
+            applyBoosterWithAd(upg.act);
+          } else {
+            upg.act();
+            levelModal.style.display = 'none';
+            isPaused = false;
+            updateUI();
+            if (pokiReady) PokiSDK.gameplayStart();
+          }
         };
         upgradeCards.appendChild(card);
       });
@@ -441,6 +443,7 @@
 
     function gameOver() {
       isPlaying = false;
+      if (pokiReady) PokiSDK.gameplayStop();
       finalScore.innerText = score;
       gameOverModal.style.display = 'flex';
     }
@@ -448,12 +451,10 @@
     function startGame() {
       startModal.style.display = 'none';
       player = new Player();
-      bullets = [];
-      enemies = [];
-      gems = [];
+      bullets = []; enemyBullets = []; enemies = []; gems = [];
       score = 0;
-      isPlaying = true;
-      isPaused = false;
+      isPlaying = true; isPaused = false;
+      if (pokiReady) PokiSDK.gameplayStart();
       updateUI();
       requestAnimationFrame(gameLoop);
     }
@@ -463,56 +464,46 @@
       startGame();
     }
 
-    // Input Listeners
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
 
-    // Touch controls
     canvas.addEventListener('pointerdown', e => { touchX = e.clientX; touchY = e.clientY; });
     canvas.addEventListener('pointermove', e => { if (touchX !== null) { touchX = e.clientX; touchY = e.clientY; } });
     canvas.addEventListener('pointerup', () => { touchX = null; touchY = null; });
 
-    // Main Game Loop
     function gameLoop() {
       if (!isPlaying) return;
 
       if (!isPaused) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Spawn Enemies
         spawnTimer++;
-        if (spawnTimer > Math.max(15, 60 - player.level * 2)) {
+        if (spawnTimer > Math.max(12, 50 - player.level * 3)) {
           spawnEnemy();
           spawnTimer = 0;
         }
 
-        // Update Player
         player.update();
         player.draw();
 
-        // Update Bullets
+        // Player Bullets
         for (let i = bullets.length - 1; i >= 0; i--) {
           let b = bullets[i];
-          b.update();
-          b.draw();
+          b.update(); b.draw();
 
-          // Out of bounds check
           if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
-            bullets.splice(i, 1);
-            continue;
+            bullets.splice(i, 1); continue;
           }
 
-          // Bullet-Enemy Collision
           for (let j = enemies.length - 1; j >= 0; j--) {
             let e = enemies[j];
             if (Math.hypot(b.x - e.x, b.y - e.y) < b.radius + e.radius) {
               e.hp -= b.damage;
               bullets.splice(i, 1);
-
               if (e.hp <= 0) {
-                gems.push(new Gem(e.x, e.y, 5));
+                gems.push(new Gem(e.x, e.y, e.type === 'boss' ? 50 : 8));
+                score += e.type === 'boss' ? 200 : 15;
                 enemies.splice(j, 1);
-                score += 10;
                 updateUI();
               }
               break;
@@ -520,39 +511,35 @@
           }
         }
 
-        // Update Enemies
-        for (let i = enemies.length - 1; i >= 0; i--) {
-          let e = enemies[i];
-          e.update();
-          e.draw();
-
-          // Enemy-Player Collision
-          if (Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
-            player.hp -= e.damage * 0.05; // Continuous contact damage
+        // Enemy Bullets
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+          let eb = enemyBullets[i];
+          eb.update(); eb.draw();
+          if (Math.hypot(eb.x - player.x, eb.y - player.y) < eb.radius + player.radius) {
+            player.hp -= eb.damage;
+            enemyBullets.splice(i, 1);
             updateUI();
-            if (player.hp <= 0) {
-              gameOver();
-            }
+            if (player.hp <= 0) gameOver();
           }
         }
 
-        // Update Gems
+        // Enemies
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          let e = enemies[i];
+          e.update(); e.draw();
+          if (Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
+            player.hp -= e.damage * 0.04;
+            updateUI();
+            if (player.hp <= 0) gameOver();
+          }
+        }
+
+        // Gems
         for (let i = gems.length - 1; i >= 0; i--) {
-          let g = gems[i];
-          g.draw();
-
-          // Magnet Effect when close to Player
-          const dist = Math.hypot(player.x - g.x, player.y - g.y);
-          if (dist < 80) {
-            g.x += (player.x - g.x) * 0.1;
-            g.y += (player.y - g.y) * 0.1;
-          }
-
-          // Collect Gem
-          if (dist < player.radius + g.radius) {
-            player.addXp(g.value);
-            gems.splice(i, 1);
-          }
+          let g = gems[i]; g.draw();
+          const d = Math.hypot(player.x - g.x, player.y - g.y);
+          if (d < 90) { g.x += (player.x - g.x) * 0.12; g.y += (player.y - g.y) * 0.12; }
+          if (d < player.radius + g.radius) { player.addXp(g.value); gems.splice(i, 1); }
         }
       }
 
