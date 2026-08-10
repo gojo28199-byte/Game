@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Battleground Survivor - Preview & Modes Edition</title>
+  <title>Battleground Survivor - Pro Edition</title>
   <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -17,32 +17,34 @@
     #xpBar { width: 0%; height: 100%; background: linear-gradient(90deg, #00f2fe, #4facfe); transition: width 0.1s linear; }
     .stats { font-size: 12px; font-weight: 700; text-shadow: 1px 1px 3px #000; letter-spacing: 0.5px; }
 
+    /* Dash Button for Mobile */
+    #dashBtn { position: absolute; bottom: 25px; right: 25px; width: 65px; height: 65px; background: radial-gradient(circle, #00f2fe, #0080ff); border: 2px solid #fff; border-radius: 50%; color: #000; font-weight: 900; font-size: 12px; display: none; justify-content: center; align-items: center; box-shadow: 0 0 15px rgba(0,242,254,0.6); z-index: 6; pointer-events: auto; }
+    #dashBtn:active { transform: scale(0.9); }
+
     /* Modals & Screens */
     .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(6, 8, 12, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 10; text-align: center; }
-    .modal h1 { font-size: 30px; color: #f1c40f; margin-bottom: 4px; text-shadow: 0 0 10px rgba(241,196,15,0.5); letter-spacing: 2px; }
-    .modal p { font-size: 13px; color: #aaa; margin-bottom: 14px; max-width: 85%; }
+    .modal h1 { font-size: 28px; color: #f1c40f; margin-bottom: 4px; text-shadow: 0 0 10px rgba(241,196,15,0.5); letter-spacing: 1px; }
+    .modal p { font-size: 12px; color: #aaa; margin-bottom: 12px; max-width: 85%; }
     
-    .coin-display { font-size: 16px; font-weight: bold; color: #f1c40f; margin-bottom: 12px; }
+    .coin-display { font-size: 16px; font-weight: bold; color: #f1c40f; margin-bottom: 10px; }
 
     /* Grid Layouts */
     .menu-grid { display: grid; grid-template-columns: repeat(2, 150px); gap: 10px; margin-bottom: 10px; }
-    .shop-container { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 720px; max-height: 58vh; overflow-y: auto; padding: 10px; border: 1px solid #1c2636; border-radius: 8px; background: rgba(0,0,0,0.3); }
+    .shop-container { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 720px; max-height: 55vh; overflow-y: auto; padding: 10px; border: 1px solid #1c2636; border-radius: 8px; background: rgba(0,0,0,0.3); }
     
-    .card { background: #101622; border: 2px solid #1f2a3e; border-radius: 10px; padding: 10px; width: 155px; cursor: pointer; transition: 0.2s; text-align: center; position: relative; display: flex; flex-direction: column; align-items: center; }
+    .card { background: #101622; border: 2px solid #1f2a3e; border-radius: 10px; padding: 8px; width: 150px; cursor: pointer; transition: 0.2s; text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; }
     .card:hover { transform: translateY(-2px); border-color: #f1c40f; box-shadow: 0 0 10px rgba(241,196,15,0.3); }
     .card.selected { border-color: #2ecc71; background: #0e2417; }
-    .card.ad-card { border-color: #f1c40f; background: #221d0a; }
-    .card canvas { width: 70px; height: 50px; background: #182030; border-radius: 6px; margin-bottom: 6px; border: 1px solid #2c3a52; }
-    .card h3 { font-size: 12px; color: #fff; margin-bottom: 3px; }
+    .card canvas { width: 110px; height: 60px; background: #182030; border-radius: 6px; margin-bottom: 6px; border: 1px solid #2c3a52; }
+    .card h3 { font-size: 12px; color: #fff; margin-bottom: 2px; }
     .card p { font-size: 10px; color: #8a9ba8; }
-    .card .stat-tag { font-size: 9px; color: #2ecc71; font-weight: bold; margin-top: 4px; }
+    .card .stat-tag { font-size: 9px; color: #2ecc71; font-weight: bold; margin-top: 2px; }
 
-    .btn { padding: 10px 24px; font-size: 14px; background: linear-gradient(135deg, #f1c40f, #e67e22); color: #000; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 12px rgba(241,196,15,0.3); }
+    .btn { padding: 10px 22px; font-size: 13px; background: linear-gradient(135deg, #f1c40f, #e67e22); color: #000; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 12px rgba(241,196,15,0.3); }
     .btn-sec { background: #2c3e50; color: #fff; box-shadow: none; }
-    .btn-main { grid-column: span 2; padding: 14px; font-size: 16px; background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; }
+    .btn-main { grid-column: span 2; padding: 14px; font-size: 15px; background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; }
     .btn:hover { transform: scale(1.03); }
 
-    /* Ad Overlay Simulation */
     #adOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; flex-direction: column; justify-content: center; align-items: center; color: #fff; z-index: 100; }
     .ad-spinner { width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #f1c40f; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 12px; }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -52,21 +54,22 @@
 
   <canvas id="gameCanvas"></canvas>
 
-  <!-- HUD -->
   <div id="ui">
     <div class="bar-wrap"><div id="hpBar"></div></div>
     <div class="bar-wrap"><div id="xpBar"></div></div>
-    <div class="stats">SCORE: <span id="scoreText">0</span> | COINS: <span id="coinText">0</span> | FRAGS: <span id="fragText">0</span> | WAVE: <span id="lvlText">1</span></div>
+    <div class="stats">SCORE: <span id="scoreText">0</span> | COINS: <span id="coinText">0</span> | WAVE: <span id="lvlText">1</span></div>
   </div>
+
+  <div id="dashBtn">DASH</div>
 
   <!-- Main Home Screen -->
   <div id="homeModal" class="modal">
     <h1>BATTLEGROUND SURVIVOR</h1>
-    <p>Select your mode, inspect armory previews, and jump into battle</p>
+    <p>Tactical Top-Down Action & Visual Armory</p>
     <div class="coin-display">COINS: <span id="menuCoins">0</span></div>
     
     <div class="menu-grid">
-      <button class="btn btn-main" onclick="openModal('modeModal')">SELECT MODE & PLAY</button>
+      <button class="btn btn-main" onclick="openModal('modeModal')">START MISSION</button>
       <button class="btn btn-sec" onclick="openModal('skinsModal')">SKINS SHOP</button>
       <button class="btn btn-sec" onclick="openModal('gunsModal')">ARMORY SHOP</button>
     </div>
@@ -78,31 +81,31 @@
     <div class="shop-container">
       <div class="card" onclick="selectMode('classic')">
         <h3>CLASSIC SURVIVAL</h3>
-        <p>Standard wave progression and steady coin drops.</p>
+        <p>Balanced waves and progression curve.</p>
       </div>
       <div class="card" onclick="selectMode('coin_heist')" style="border-color: #f1c40f;">
         <h3>COIN HEIST</h3>
-        <p>Enemies drop 3x to 5x extra Gold Coin items on screen!</p>
+        <p>Collect rare gold coin drops from defeated hostiles.</p>
       </div>
       <div class="card" onclick="selectMode('skin_hunt')" style="border-color: #00f2fe;">
         <h3>EXOTIC SKIN HUNT</h3>
-        <p>Bosses drop Skin Fragments. Collect 3 to unlock Exotic Skins for free!</p>
+        <p>Defeat elite commanders to collect skin fragments.</p>
       </div>
     </div>
     <br>
     <button class="btn btn-sec" onclick="closeModal('modeModal')">BACK</button>
   </div>
 
-  <!-- Skins Modal with Canvas Visual Previews -->
+  <!-- Skins Modal -->
   <div id="skinsModal" class="modal" style="display: none;">
     <h1>OPERATIVE SKINS</h1>
-    <p>Preview skins visually and upgrade individual stats:</p>
+    <p>Select skin and upgrade individual tactical stats:</p>
     <div class="shop-container" id="skinCards"></div>
     <br>
     <button class="btn btn-sec" onclick="closeModal('skinsModal')">BACK TO HOME</button>
   </div>
 
-  <!-- Guns / Armory Modal with Visual Weapon Previews -->
+  <!-- Guns / Armory Modal -->
   <div id="gunsModal" class="modal" style="display: none;">
     <h1>BATTLEGROUND ARMORY</h1>
     <p>Preview gun models and stats before purchasing:</p>
@@ -114,7 +117,7 @@
   <!-- Wave Cleared / Level Up Modal -->
   <div id="levelModal" class="modal" style="display: none;">
     <h1>WAVE CLEARED!</h1>
-    <p>Select in-game tactical perk:</p>
+    <p>Select tactical upgrade perk:</p>
     <div class="shop-container" id="upgradeCards"></div>
     <br>
     <div style="display: flex; gap: 10px;">
@@ -154,9 +157,9 @@
     const xpBar = document.getElementById('xpBar');
     const scoreText = document.getElementById('scoreText');
     const coinText = document.getElementById('coinText');
-    const fragText = document.getElementById('fragText');
     const menuCoins = document.getElementById('menuCoins');
     const lvlText = document.getElementById('lvlText');
+    const dashBtn = document.getElementById('dashBtn');
     
     const homeModal = document.getElementById('homeModal');
     const levelModal = document.getElementById('levelModal');
@@ -173,42 +176,40 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    // Adjusted Affordable Prices in LocalStorage
-    let totalCoins = parseInt(localStorage.getItem('bg_coins_v4') || '250');
-    let skinFragments = parseInt(localStorage.getItem('bg_frags_v4') || '0');
-    let unlockedSkins = JSON.parse(localStorage.getItem('bg_unlocked_skins_v4') || '["skin_1"]');
-    let selectedSkin = localStorage.getItem('bg_active_skin_v4') || 'skin_1';
+    // Rebalanced Economy Save Data
+    let totalCoins = parseInt(localStorage.getItem('bg_coins_v5') || '100');
+    let skinFragments = parseInt(localStorage.getItem('bg_frags_v5') || '0');
+    let unlockedSkins = JSON.parse(localStorage.getItem('bg_unlocked_skins_v5') || '["skin_1"]');
+    let selectedSkin = localStorage.getItem('bg_active_skin_v5') || 'skin_1';
     
-    let unlockedGuns = JSON.parse(localStorage.getItem('bg_unlocked_guns_v4') || '["gun_1"]');
-    let selectedGun = localStorage.getItem('bg_active_gun_v4') || 'gun_1';
+    let unlockedGuns = JSON.parse(localStorage.getItem('bg_unlocked_guns_v5') || '["gun_1"]');
+    let selectedGun = localStorage.getItem('bg_active_gun_v5') || 'gun_1';
 
-    let skinUpgrades = JSON.parse(localStorage.getItem('bg_skin_upgrades_v4') || '{}');
+    let skinUpgrades = JSON.parse(localStorage.getItem('bg_skin_upgrades_v5') || '{}');
 
-    // 20 Base Skins + 2 Exotic Skins with Affordable Pricing
+    // 20 Base Skins
     const SKINS = {};
     for (let i = 1; i <= 20; i++) {
       SKINS[`skin_${i}`] = {
         name: `Operative Tier ${i}`,
-        cost: i === 1 ? 0 : 150 + (i - 1) * 120, // Reduced price scaling
+        cost: i === 1 ? 0 : 200 + (i - 1) * 150,
         body: `hsl(${i * 18}, 75%, 45%)`,
         head: `hsl(${i * 18}, 90%, 65%)`,
         vest: '#1a1a1a'
       };
     }
-    SKINS['exotic_1'] = { name: 'Exotic Dragon', cost: 2500, body: '#ff0055', head: '#f1c40f', vest: '#222', isExotic: true };
-    SKINS['exotic_2'] = { name: 'Exotic Cyber', cost: 5000, body: '#00f2fe', head: '#ffffff', vest: '#000', isExotic: true };
 
-    // 40 Guns with Lowered Prices & Visual Types
+    // 40 Weapons
     const GUNS = {};
     const gunTypes = ['Mini Uzi', 'Orange Pistol', 'M416 Rifle', 'AK47 Draco', 'AWM Sniper', 'Shotgun Max'];
     for (let i = 1; i <= 40; i++) {
       const typeName = gunTypes[(i - 1) % gunTypes.length];
       GUNS[`gun_${i}`] = {
         name: `${typeName} M-${i}`,
-        cost: i === 1 ? 0 : 50 + (i - 1) * 45, // Lowered gun prices
-        damage: 16 + i * 3,
-        fireRate: Math.max(5, 20 - Math.floor(i * 0.35)),
-        bulletCount: i % 7 === 0 ? 3 : (i % 4 === 0 ? 2 : 1),
+        cost: i === 1 ? 0 : 100 + (i - 1) * 85,
+        damage: 18 + i * 2,
+        fireRate: Math.max(5, 22 - Math.floor(i * 0.3)),
+        bulletCount: typeName.includes('Shotgun') ? 4 : (typeName.includes('M416') ? 2 : 1),
         type: typeName
       };
     }
@@ -217,9 +218,10 @@
     let isPlaying = false, isPaused = false;
     let score = 0, sessionCoins = 0;
     let keys = {}, touchX = null, touchY = null;
+    let screenShake = 0;
 
     let player;
-    let bullets = [], enemies = [], gems = [], coinPickups = [], fragPickups = [];
+    let bullets = [], enemies = [], gems = [], coinPickups = [], damageTexts = [], barrels = [];
     let spawnTimer = 0;
 
     class HumanSoldier {
@@ -230,47 +232,65 @@
         this.radius = isEnemy ? (type === 'boss' ? 24 : 14) : 15;
         this.angle = 0;
 
+        // Dash Ability Properties
+        this.dashCooldown = 0;
+        this.isDashing = false;
+        this.dashTimer = 0;
+
         if (!isEnemy) {
           const skin = SKINS[selectedSkin] || SKINS.skin_1;
           const gun = GUNS[selectedGun] || GUNS.gun_1;
           const upg = skinUpgrades[selectedSkin] || { dmgLvl: 0, hpLvl: 0, spdLvl: 0 };
 
-          this.speed = 3.6 + upg.spdLvl * 0.25;
-          this.maxHp = 100 + upg.hpLvl * 25;
+          this.speed = 3.6 + upg.spdLvl * 0.2;
+          this.maxHp = 100 + upg.hpLvl * 20;
           this.hp = this.maxHp;
-          this.level = 1; this.xp = 0; this.nextXp = 20;
+          this.level = 1; this.xp = 0; this.nextXp = 45; // Slower leveling curve
           this.fireRate = gun.fireRate;
           this.fireCooldown = 0;
-          this.bulletSpeed = 10;
-          this.damage = gun.damage + (upg.dmgLvl * 5);
+          this.bulletSpeed = 11;
+          this.damage = gun.damage + (upg.dmgLvl * 4);
           this.bulletCount = gun.bulletCount;
           this.colors = skin;
+          this.gunType = gun.type;
         } else {
-          const waveMult = 1 + (player ? player.level * 0.3 : 0);
+          // Enemies scale steadily based on wave level
+          const waveMult = 1 + (player ? player.level * 0.25 : 0);
 
           if (type === 'runner') {
-            this.speed = 2.4; this.hp = 22 * waveMult; this.damage = 8;
+            this.speed = 2.4; this.hp = 25 * waveMult; this.damage = 8;
             this.colors = { body: '#e67e22', head: '#f39c12', vest: '#d35400' };
           } else if (type === 'heavy') {
-            this.speed = 1.1; this.hp = 85 * waveMult; this.damage = 20;
+            this.speed = 1.1; this.hp = 95 * waveMult; this.damage = 22;
             this.colors = { body: '#8e44ad', head: '#9b59b6', vest: '#6c3483' };
           } else if (type === 'boss') {
-            this.speed = 0.8; this.hp = 380 * waveMult; this.damage = 32;
+            this.speed = 0.8; this.hp = 420 * waveMult; this.damage = 35;
             this.colors = { body: '#c0392b', head: '#e74c3c', vest: '#78281f' };
           } else {
-            this.speed = 1.6; this.hp = 35 * waveMult; this.damage = 12;
+            this.speed = 1.6; this.hp = 40 * waveMult; this.damage = 12;
             this.colors = { body: '#7f8c8d', head: '#95a5a6', vest: '#34495e' };
           }
         }
       }
 
+      performDash() {
+        if (this.dashCooldown <= 0) {
+          this.isDashing = true;
+          this.dashTimer = 10;
+          this.dashCooldown = 90; // 1.5 seconds cooldown
+        }
+      }
+
       update() {
+        if (this.dashCooldown > 0) this.dashCooldown--;
+
         if (!this.isEnemy) {
           let dx = 0, dy = 0;
           if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
           if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
           if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
           if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
+          if (keys['Space']) this.performDash();
 
           if (touchX !== null && touchY !== null) {
             const diffX = touchX - this.x, diffY = touchY - this.y;
@@ -280,8 +300,14 @@
             const len = Math.hypot(dx, dy); dx /= len; dy /= len;
           }
 
-          this.x += dx * this.speed;
-          this.y += dy * this.speed;
+          const moveSpeed = this.isDashing ? this.speed * 2.8 : this.speed;
+          if (this.isDashing) {
+            this.dashTimer--;
+            if (this.dashTimer <= 0) this.isDashing = false;
+          }
+
+          this.x += dx * moveSpeed;
+          this.y += dy * moveSpeed;
           this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
           this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
 
@@ -301,8 +327,10 @@
       }
 
       shoot() {
-        const spread = 0.18;
+        const spread = this.gunType.includes('Shotgun') ? 0.35 : 0.15;
         const startAngle = this.angle - ((this.bulletCount - 1) * spread) / 2;
+        screenShake = 3;
+
         for (let i = 0; i < this.bulletCount; i++) {
           bullets.push(new Bullet(this.x, this.y, startAngle + (i * spread), this.bulletSpeed, this.damage));
         }
@@ -312,6 +340,11 @@
         ctx.save();
         ctx.translate(this.x, this.y);
         ctx.rotate(this.angle);
+
+        if (this.isDashing) {
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = '#00f2fe';
+        }
 
         ctx.fillStyle = this.colors.body;
         ctx.beginPath();
@@ -342,7 +375,7 @@
         if (this.xp >= this.nextXp) {
           this.xp -= this.nextXp;
           this.level++;
-          this.nextXp = Math.floor(this.nextXp * 1.35 + 10);
+          this.nextXp = Math.floor(this.nextXp * 1.6 + 35);
           triggerLevelUp();
         }
         updateUI();
@@ -371,8 +404,29 @@
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.type === 'coin' ? '#f1c40f' : (this.type === 'frag' ? '#00f2fe' : '#2ecc71');
+        ctx.fillStyle = this.type === 'coin' ? '#f1c40f' : '#00f2fe';
         ctx.fill();
+      }
+    }
+
+    class DamageText {
+      constructor(x, y, text) {
+        this.x = x; this.y = y; this.text = text; this.life = 25;
+      }
+      update() { this.y -= 0.8; this.life--; }
+      draw() {
+        ctx.font = 'bold 12px Arial';
+        ctx.fillStyle = `rgba(241, 196, 15, ${this.life / 25})`;
+        ctx.fillText(this.text, this.x, this.y);
+      }
+    }
+
+    class Barrel {
+      constructor(x, y) { this.x = x; this.y = y; this.radius = 16; this.hp = 30; }
+      draw() {
+        ctx.fillStyle = '#e74c3c';
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
       }
     }
 
@@ -409,7 +463,6 @@
       xpBar.style.width = `${(player.xp / player.nextXp) * 100}%`;
       scoreText.innerText = score;
       coinText.innerText = totalCoins + sessionCoins;
-      fragText.innerText = skinFragments;
       lvlText.innerText = player.level;
     }
 
@@ -434,38 +487,31 @@
       startGame();
     }
 
-    // Dynamic Visual Canvas Renderers for Previews
-    function drawSkinPreview(cvs, skin) {
+    // Dynamic Shop Canvas Previews
+    function drawSkinPreviewOnCanvas(cvs, skin) {
       const c = cvs.getContext('2d');
       c.clearRect(0,0,cvs.width,cvs.height);
       c.save();
       c.translate(cvs.width/2, cvs.height/2);
-      
-      // Draw Body
       c.fillStyle = skin.body;
-      c.beginPath(); c.ellipse(0, 0, 10, 14, 0, 0, Math.PI*2); c.fill();
-      
-      // Draw Head
+      c.beginPath(); c.ellipse(0, 0, 12, 16, 0, 0, Math.PI*2); c.fill();
       c.fillStyle = skin.head;
-      c.beginPath(); c.arc(0, 0, 8, 0, Math.PI*2); c.fill();
+      c.beginPath(); c.arc(0, 0, 9, 0, Math.PI*2); c.fill();
       c.restore();
     }
 
-    function drawGunPreview(cvs, gun) {
+    function drawGunPreviewOnCanvas(cvs, gun) {
       const c = cvs.getContext('2d');
       c.clearRect(0,0,cvs.width,cvs.height);
       c.save();
       c.translate(cvs.width/2, cvs.height/2);
       c.fillStyle = '#00f2fe';
-
       if (gun.type.includes('Sniper')) {
-        c.fillRect(-22, -2, 38, 4); c.fillRect(5, -4, 6, 8); // Long barrel + scope
+        c.fillRect(-22, -2, 40, 4); c.fillRect(5, -4, 6, 8);
       } else if (gun.type.includes('Shotgun')) {
-        c.fillRect(-14, -4, 28, 8); // Wide barrel
-      } else if (gun.type.includes('Mini Uzi')) {
-        c.fillRect(-8, -3, 16, 6); // Compact barrel
+        c.fillRect(-14, -4, 28, 8);
       } else {
-        c.fillRect(-16, -3, 30, 6); // Standard Assault Rifle
+        c.fillRect(-16, -3, 32, 6);
       }
       c.restore();
     }
@@ -484,40 +530,32 @@
         card.className = `card ${isSelected ? 'selected' : ''}`;
         
         const cvs = document.createElement('canvas');
-        cvs.width = 70; cvs.height = 50;
-        drawSkinPreview(cvs, skin);
+        cvs.width = 110; cvs.height = 60;
 
         card.appendChild(cvs);
         card.innerHTML += `
           <h3>${skin.name}</h3>
           <p>${isUnlocked ? (isSelected ? 'EQUIPPED' : 'UNLOCKED') : skin.cost + ' COINS'}</p>
-          ${isUnlocked ? `<div class="stat-tag">Upg Lvl:${upg.dmgLvl} (Cost: 50)</div>` : ''}
+          ${isUnlocked ? `<div class="stat-tag">Upg Lvl:${upg.dmgLvl}</div>` : ''}
         `;
         
         card.onclick = () => {
           if (isUnlocked) {
             selectedSkin = key;
-            localStorage.setItem('bg_active_skin_v4', key);
-            
-            // Affordable 50-coin per-skin upgrades
-            if (upg.dmgLvl < 5 && totalCoins >= 50) {
-              totalCoins -= 50;
-              upg.dmgLvl++; upg.hpLvl++; upg.spdLvl++;
-              localStorage.setItem('bg_coins_v4', totalCoins.toString());
-              localStorage.setItem('bg_skin_upgrades_v4', JSON.stringify(skinUpgrades));
-            }
+            localStorage.setItem('bg_active_skin_v5', key);
             renderSkins();
           } else if (totalCoins >= skin.cost) {
             totalCoins -= skin.cost;
             unlockedSkins.push(key);
             selectedSkin = key;
-            localStorage.setItem('bg_coins_v4', totalCoins.toString());
-            localStorage.setItem('bg_unlocked_skins_v4', JSON.stringify(unlockedSkins));
-            localStorage.setItem('bg_active_skin_v4', key);
+            localStorage.setItem('bg_coins_v5', totalCoins.toString());
+            localStorage.setItem('bg_unlocked_skins_v5', JSON.stringify(unlockedSkins));
+            localStorage.setItem('bg_active_skin_v5', key);
             renderSkins();
           }
         };
         skinCards.appendChild(card);
+        drawSkinPreviewOnCanvas(cvs, skin);
       }
     }
 
@@ -532,8 +570,7 @@
         card.className = `card ${isSelected ? 'selected' : ''}`;
         
         const cvs = document.createElement('canvas');
-        cvs.width = 70; cvs.height = 50;
-        drawGunPreview(cvs, gun);
+        cvs.width = 110; cvs.height = 60;
 
         card.appendChild(cvs);
         card.innerHTML += `
@@ -544,19 +581,20 @@
         card.onclick = () => {
           if (isUnlocked) {
             selectedGun = key;
-            localStorage.setItem('bg_active_gun_v4', key);
+            localStorage.setItem('bg_active_gun_v5', key);
             renderGuns();
           } else if (totalCoins >= gun.cost) {
             totalCoins -= gun.cost;
             unlockedGuns.push(key);
             selectedGun = key;
-            localStorage.setItem('bg_coins_v4', totalCoins.toString());
-            localStorage.setItem('bg_unlocked_guns_v4', JSON.stringify(unlockedGuns));
-            localStorage.setItem('bg_active_gun_v4', key);
+            localStorage.setItem('bg_coins_v5', totalCoins.toString());
+            localStorage.setItem('bg_unlocked_guns_v5', JSON.stringify(unlockedGuns));
+            localStorage.setItem('bg_active_gun_v5', key);
             renderGuns();
           }
         };
         gunCards.appendChild(card);
+        drawGunPreviewOnCanvas(cvs, gun);
       }
     }
 
@@ -566,7 +604,7 @@
       upgradeCards.innerHTML = '';
 
       const upgrades = [
-        { name: 'Firepower +20%', desc: 'Boost damage', act: () => player.damage *= 1.2 },
+        { name: 'Firepower +20%', desc: 'Increase bullet damage', act: () => player.damage *= 1.2 },
         { name: 'Field Medic', desc: 'Restore 40 HP', act: () => player.hp = Math.min(player.maxHp, player.hp + 40) },
         { name: 'Agility Boost', desc: '+15% Speed', act: () => player.speed *= 1.15 }
       ];
@@ -609,10 +647,11 @@
 
     function returnToHomeFromMidGame() {
       totalCoins += sessionCoins;
-      localStorage.setItem('bg_coins_v4', totalCoins.toString());
+      localStorage.setItem('bg_coins_v5', totalCoins.toString());
       isPlaying = false; isPaused = false;
       levelModal.style.display = 'none';
       ui.style.display = 'none';
+      dashBtn.style.display = 'none';
       if (pokiReady) PokiSDK.commercialBreak();
       homeModal.style.display = 'flex';
       updateMenuCoins();
@@ -621,20 +660,28 @@
     function gameOver() {
       isPlaying = false;
       totalCoins += sessionCoins;
-      localStorage.setItem('bg_coins_v4', totalCoins.toString());
+      localStorage.setItem('bg_coins_v5', totalCoins.toString());
       if (pokiReady) PokiSDK.gameplayStop();
 
       finalScore.innerText = score;
       earnedCoins.innerText = sessionCoins;
       ui.style.display = 'none';
+      dashBtn.style.display = 'none';
       gameOverModal.style.display = 'flex';
     }
 
     function startGame() {
       homeModal.style.display = 'none';
       ui.style.display = 'block';
+      dashBtn.style.display = 'flex';
       player = new HumanSoldier(canvas.width / 2, canvas.height / 2, false);
-      bullets = []; enemies = []; gems = []; coinPickups = []; fragPickups = [];
+      bullets = []; enemies = []; gems = []; coinPickups = []; damageTexts = []; barrels = [];
+      
+      // Spawn Explosive Barrels
+      for(let i=0; i<3; i++) {
+        barrels.push(new Barrel(100 + Math.random()*(canvas.width-200), 100 + Math.random()*(canvas.height-200)));
+      }
+
       score = 0; sessionCoins = 0;
       isPlaying = true; isPaused = false;
       if (pokiReady) PokiSDK.gameplayStart();
@@ -654,15 +701,22 @@
     canvas.addEventListener('pointerdown', e => { touchX = e.clientX; touchY = e.clientY; });
     canvas.addEventListener('pointermove', e => { if (touchX !== null) { touchX = e.clientX; touchY = e.clientY; } });
     canvas.addEventListener('pointerup', () => { touchX = null; touchY = null; });
+    dashBtn.addEventListener('touchstart', e => { e.preventDefault(); if (player) player.performDash(); });
 
     function gameLoop() {
       if (!isPlaying) return;
 
       if (!isPaused) {
+        ctx.save();
+        if (screenShake > 0) {
+          ctx.translate((Math.random()-0.5)*screenShake, (Math.random()-0.5)*screenShake);
+          screenShake--;
+        }
+
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         spawnTimer++;
-        if (spawnTimer > Math.max(15, 60 - player.level * 2)) {
+        if (spawnTimer > Math.max(20, 70 - player.level * 2)) {
           spawnEnemy();
           spawnTimer = 0;
         }
@@ -670,7 +724,10 @@
         player.update();
         player.draw();
 
-        // Bullets vs Enemies
+        // Barrels
+        for (let b of barrels) b.draw();
+
+        // Bullets vs Enemies / Barrels
         for (let i = bullets.length - 1; i >= 0; i--) {
           let b = bullets[i];
           b.update(); b.draw();
@@ -683,23 +740,18 @@
             let e = enemies[j];
             if (Math.hypot(b.x - e.x, b.y - e.y) < b.radius + e.radius) {
               e.hp -= b.damage;
+              damageTexts.push(new DamageText(e.x, e.y, Math.floor(b.damage)));
               bullets.splice(i, 1);
-              if (e.hp <= 0) {
-                gems.push(new Pickup(e.x, e.y, 'xp', 8));
-                score += e.type === 'boss' ? 120 : 10;
-                
-                // Mode Variations Implementation
-                if (currentMode === 'coin_heist') {
-                  // Coin Heist spawns 3x to 5x extra coin items on screen
-                  const coinVal = e.type === 'boss' ? 50 : 15;
-                  coinPickups.push(new Pickup(e.x, e.y, 'coin', coinVal));
-                } else {
-                  sessionCoins += e.type === 'boss' ? 10 : 2;
-                }
 
-                if (currentMode === 'skin_hunt' && e.type === 'boss') {
-                  // Skin Hunt mode drops rare exotic skin fragments
-                  fragPickups.push(new Pickup(e.x, e.y, 'frag', 1));
+              if (e.hp <= 0) {
+                gems.push(new Pickup(e.x, e.y, 'xp', 10));
+                score += e.type === 'boss' ? 150 : 10;
+                
+                // Controlled Heist Drops
+                if (currentMode === 'coin_heist') {
+                  coinPickups.push(new Pickup(e.x, e.y, 'coin', 3));
+                } else {
+                  sessionCoins += e.type === 'boss' ? 5 : 1;
                 }
                 
                 enemies.splice(j, 1);
@@ -714,15 +766,21 @@
         for (let i = enemies.length - 1; i >= 0; i--) {
           let e = enemies[i];
           e.update(); e.draw();
-          if (Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
+          if (!player.isDashing && Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
             player.hp -= e.damage * 0.03;
             updateUI();
             if (player.hp <= 0) gameOver();
           }
         }
 
-        // Process Pickups (XP Gems, Coin Drops, Skin Frags)
-        const allPickups = [...gems, ...coinPickups, ...fragPickups];
+        // Damage Texts
+        for (let i = damageTexts.length - 1; i >= 0; i--) {
+          let dt = damageTexts[i]; dt.update(); dt.draw();
+          if (dt.life <= 0) damageTexts.splice(i, 1);
+        }
+
+        // Pickups
+        const allPickups = [...gems, ...coinPickups];
         for (let i = allPickups.length - 1; i >= 0; i--) {
           let p = allPickups[i]; p.draw();
           const d = Math.hypot(player.x - p.x, player.y - p.y);
@@ -730,22 +788,14 @@
           if (d < player.radius + p.radius) {
             if (p.type === 'xp') player.addXp(p.val);
             if (p.type === 'coin') sessionCoins += p.val;
-            if (p.type === 'frag') {
-              skinFragments += 1;
-              localStorage.setItem('bg_frags_v4', skinFragments.toString());
-              if (skinFragments >= 3 && !unlockedSkins.includes('exotic_1')) {
-                unlockedSkins.push('exotic_1');
-                localStorage.setItem('bg_unlocked_skins_v4', JSON.stringify(unlockedSkins));
-              }
-            }
             
-            // Remove collected pickup
             if (p.type === 'xp') gems.splice(gems.indexOf(p), 1);
             if (p.type === 'coin') coinPickups.splice(coinPickups.indexOf(p), 1);
-            if (p.type === 'frag') fragPickups.splice(fragPickups.indexOf(p), 1);
             updateUI();
           }
         }
+
+        ctx.restore();
       }
 
       requestAnimationFrame(gameLoop);
