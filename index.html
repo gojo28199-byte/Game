@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Battleground Survivor - Tactical Edition</title>
+  <title>Free Fire Mini - Battle Royale Prototype</title>
   <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #06080c; font-family: 'Segoe UI', Arial, sans-serif; }
-    #gameCanvas { display: block; background: radial-gradient(circle, #151b26 0%, #06080c 100%); touch-action: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #080b10; font-family: 'Segoe UI', Arial, sans-serif; }
+    #gameCanvas { display: block; background: #1c2636; touch-action: none; }
     
-    /* HUD */
+    /* HUD Overlay */
     #ui { position: absolute; top: 10px; left: 10px; right: 10px; pointer-events: none; color: #fff; z-index: 5; display: none; }
     .bar-wrap { width: 100%; max-width: 380px; height: 12px; background: rgba(0,0,0,0.6); border-radius: 6px; overflow: hidden; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.2); }
     #hpBar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff4d4d, #ff0055); transition: width 0.1s linear; }
     #xpBar { width: 0%; height: 100%; background: linear-gradient(90deg, #00f2fe, #4facfe); transition: width 0.1s linear; }
     .stats { font-size: 11px; font-weight: 700; text-shadow: 1px 1px 3px #000; letter-spacing: 0.5px; }
+    .zone-alert { position: absolute; top: 50px; width: 100%; text-align: center; color: #f1c40f; font-weight: 900; font-size: 14px; text-shadow: 0 0 10px #000; display: none; }
 
-    /* Action Buttons & Visual Joystick */
+    /* Action Controls & Joystick */
     .controls-overlay { position: absolute; bottom: 20px; left: 20px; right: 20px; pointer-events: none; z-index: 6; display: none; justify-content: space-between; align-items: flex-end; }
-    
-    /* Virtual Joystick Elements */
     #joystickZone { width: 120px; height: 120px; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(0, 242, 254, 0.4); border-radius: 50%; position: relative; pointer-events: auto; display: flex; justify-content: center; align-items: center; }
     #joystickKnob { width: 45px; height: 45px; background: radial-gradient(circle, #00f2fe, #0080ff); border-radius: 50%; box-shadow: 0 0 10px rgba(0,242,254,0.6); position: absolute; }
 
@@ -61,8 +60,9 @@
   <div id="ui">
     <div class="bar-wrap"><div id="hpBar"></div></div>
     <div class="bar-wrap"><div id="xpBar"></div></div>
-    <div class="stats">SCORE: <span id="scoreText">0</span> | COINS: <span id="coinText">0</span> | AMMO: <span id="ammoText">30/30</span></div>
+    <div class="stats">ALIVE: <span id="aliveText">15</span> | KILLS: <span id="scoreText">0</span> | COINS: <span id="coinText">0</span> | AMMO: <span id="ammoText">30/30</span></div>
   </div>
+  <div class="zone-alert" id="zoneAlert">SAFE ZONE IS SHRINKING!</div>
 
   <div class="controls-overlay" id="controlsOverlay">
     <div id="joystickZone"><div id="joystickKnob"></div></div>
@@ -74,28 +74,27 @@
 
   <!-- Main Home Screen -->
   <div id="homeModal" class="modal">
-    <h1>BATTLEGROUND SURVIVOR</h1>
-    <p>Tactical Top-Down Combat & Gear Hunting</p>
+    <h1>FREE FIRE MINI</h1>
+    <p>Battle Royale Survival Prototype</p>
     <div class="coin-display">COINS: <span id="menuCoins">0</span></div>
     
     <div class="menu-grid">
-      <button class="btn btn-main" onclick="openModal('modeModal')">START MISSION</button>
+      <button class="btn btn-main" onclick="openModal('modeModal')">SOLO MATCH</button>
       <button class="btn btn-sec" onclick="openModal('skinsModal')">SKINS SHOP</button>
       <button class="btn btn-sec" onclick="openModal('gunsModal')">ARMORY SHOP</button>
     </div>
   </div>
 
-  <!-- Game Mode Selection Modal -->
   <div id="modeModal" class="modal" style="display: none;">
     <h1>SELECT OPERATION MODE</h1>
     <div class="shop-container">
       <div class="card" onclick="selectMode('classic')">
-        <h3>CLASSIC SURVIVAL</h3>
-        <p>Balanced waves and cover tactical combat.</p>
+        <h3>BATTLE ROYALE</h3>
+        <p>Shrinking safe zone, sandbag covers, and airdrop drops.</p>
       </div>
       <div class="card" onclick="selectMode('coin_heist')" style="border-color: #f1c40f;">
         <h3>COIN HEIST</h3>
-        <p>Extra gold coin pickups from defeated enemies.</p>
+        <p>Extra gold coin drops from fallen enemies.</p>
       </div>
     </div>
     <br>
@@ -117,15 +116,16 @@
   </div>
 
   <div id="levelModal" class="modal" style="display: none;">
-    <h1>WAVE CLEARED!</h1>
+    <h1>AIRDROP SECURED!</h1>
+    <p>Choose an Airdrop Tactical Perk:</p>
     <div class="shop-container" id="upgradeCards"></div>
     <br>
-    <button class="btn" onclick="continueNextWave()">NEXT WAVE</button>
+    <button class="btn" onclick="continueNextWave()">RESUME MATCH</button>
   </div>
 
   <div id="gameOverModal" class="modal" style="display: none;">
-    <h1 style="color: #ff4d4d;">OPERATIVE DOWN</h1>
-    <p>Final Score: <span id="finalScore">0</span> | Coins Earned: <span id="earnedCoins">0</span></p>
+    <h1 id="winTitle" style="color: #2ecc71;">BOOYAH!</h1>
+    <p>Kills: <span id="finalScore">0</span> | Coins Earned: <span id="earnedCoins">0</span></p>
     <button class="btn btn-sec" onclick="returnToHome()">MAIN MENU</button>
   </div>
 
@@ -147,18 +147,20 @@
     const hpBar = document.getElementById('hpBar');
     const xpBar = document.getElementById('xpBar');
     const scoreText = document.getElementById('scoreText');
+    const aliveText = document.getElementById('aliveText');
     const coinText = document.getElementById('coinText');
     const ammoText = document.getElementById('ammoText');
     const menuCoins = document.getElementById('menuCoins');
+    const zoneAlert = document.getElementById('zoneAlert');
     
     const homeModal = document.getElementById('homeModal');
     const levelModal = document.getElementById('levelModal');
     const gameOverModal = document.getElementById('gameOverModal');
+    const winTitle = document.getElementById('winTitle');
     const upgradeCards = document.getElementById('upgradeCards');
     const skinCards = document.getElementById('skinCards');
     const gunCards = document.getElementById('gunCards');
 
-    // Joystick Touch Controls
     const joystickZone = document.getElementById('joystickZone');
     const joystickKnob = document.getElementById('joystickKnob');
     let joyTouchId = null;
@@ -168,43 +170,43 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    let totalCoins = parseInt(localStorage.getItem('bg_coins_v6') || '100');
-    let unlockedSkins = JSON.parse(localStorage.getItem('bg_unlocked_skins_v6') || '["skin_1"]');
-    let selectedSkin = localStorage.getItem('bg_active_skin_v6') || 'skin_1';
-    let unlockedGuns = JSON.parse(localStorage.getItem('bg_unlocked_guns_v6') || '["gun_1"]');
-    let selectedGun = localStorage.getItem('bg_active_gun_v6') || 'gun_1';
+    let totalCoins = parseInt(localStorage.getItem('ff_coins_v1') || '150');
+    let unlockedSkins = JSON.parse(localStorage.getItem('ff_skins_v1') || '["skin_1"]');
+    let selectedSkin = localStorage.getItem('ff_active_skin_v1') || 'skin_1';
+    let unlockedGuns = JSON.parse(localStorage.getItem('ff_guns_v1') || '["gun_1"]');
+    let selectedGun = localStorage.getItem('ff_active_gun_v1') || 'gun_1';
 
     const SKINS = {};
     for (let i = 1; i <= 10; i++) {
       SKINS[`skin_${i}`] = {
-        name: `Operative Tier ${i}`,
-        cost: i === 1 ? 0 : 150 + (i - 1) * 100,
-        body: `hsl(${i * 35}, 75%, 45%)`,
-        head: `hsl(${i * 35}, 90%, 65%)`
+        name: `FF Cobra Tier ${i}`,
+        cost: i === 1 ? 0 : 120 + (i - 1) * 90,
+        body: `hsl(${i * 35}, 80%, 45%)`,
+        head: `hsl(${i * 35}, 95%, 65%)`
       };
     }
 
     const GUNS = {};
-    const gunNames = ['Mini Uzi', 'Orange Pistol', 'M416 Rifle', 'AK47 Draco', 'AWM Sniper'];
+    const gunNames = ['Mini Uzi', 'MP40 Cobra', 'M416 Rifle', 'AK47 Draco', 'AWM Sniper'];
     for (let i = 1; i <= 10; i++) {
       const typeName = gunNames[(i - 1) % gunNames.length];
       GUNS[`gun_${i}`] = {
         name: `${typeName} M-${i}`,
-        cost: i === 1 ? 0 : 100 + (i - 1) * 75,
+        cost: i === 1 ? 0 : 100 + (i - 1) * 80,
         damage: 18 + i * 3,
-        maxAmmo: 25 + i * 5,
+        maxAmmo: 30 + i * 5,
         type: typeName
       };
     }
 
     let currentMode = 'classic';
     let isPlaying = false, isPaused = false;
-    let score = 0, sessionCoins = 0;
+    let kills = 0, sessionCoins = 0, aliveCount = 15;
     let keys = {};
 
     let player;
-    let bullets = [], enemies = [], gems = [], lootDrops = [], barriers = [];
-    let spawnTimer = 0;
+    let bullets = [], enemies = [], gems = [], lootDrops = [], barriers = [], airdrops = [];
+    let safeZoneRadius, safeZoneX, safeZoneY;
 
     class HumanSoldier {
       constructor(x, y, isEnemy = false) {
@@ -224,13 +226,13 @@
           this.speed = 3.6;
           this.maxHp = 100; this.hp = 100;
           this.level = 1; this.xp = 0; this.nextXp = 40;
-          this.fireRate = 18; this.fireCooldown = 0;
+          this.fireRate = 16; this.fireCooldown = 0;
           this.damage = gun.damage;
           this.maxAmmo = gun.maxAmmo;
           this.ammo = gun.maxAmmo;
           this.colors = skin;
         } else {
-          this.speed = 1.6; this.hp = 35; this.damage = 12;
+          this.speed = 1.5; this.hp = 35; this.damage = 10;
           this.colors = { body: '#7f8c8d', head: '#95a5a6' };
         }
       }
@@ -245,14 +247,11 @@
 
       performPunch() {
         if (this.punchCooldown <= 0) {
-          this.punchCooldown = 30; // Punch speed
-          // Hit nearby enemy
+          this.punchCooldown = 30;
           for (let e of enemies) {
             if (Math.hypot(e.x - this.x, e.y - this.y) < 40) {
-              e.hp -= 40; // High melee damage
-              if (e.hp <= 0) {
-                sessionCoins += 5; // 2x Coin bonus for melee punch kill
-              }
+              e.hp -= 45;
+              if (e.hp <= 0) sessionCoins += 5;
             }
           }
         }
@@ -270,11 +269,9 @@
           if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
           const mSpeed = this.isDashing ? this.speed * 2.8 : this.speed;
-          
           let nextX = this.x + dx * mSpeed;
           let nextY = this.y + dy * mSpeed;
 
-          // Check barrier collisions
           for (let b of barriers) {
             if (Math.hypot(nextX - b.x, nextY - b.y) < this.radius + b.radius) {
               dx = 0; dy = 0;
@@ -291,7 +288,7 @@
 
           this.fireCooldown++;
           if (this.fireCooldown >= this.fireRate && target && this.ammo > 0) {
-            this.shoot(target);
+            this.shoot();
             this.fireCooldown = 0;
           }
         } else {
@@ -301,7 +298,7 @@
         }
       }
 
-      shoot(target) {
+      shoot() {
         bullets.push(new Bullet(this.x, this.y, this.angle, 11, this.damage));
         this.ammo--;
         updateUI();
@@ -350,7 +347,7 @@
     }
 
     class Barrier {
-      constructor(x, y) { this.x = x; this.y = y; this.radius = 22; this.hp = 100; }
+      constructor(x, y) { this.x = x; this.y = y; this.radius = 22; }
       draw() {
         ctx.fillStyle = '#7f8c8d';
         ctx.fillRect(this.x - 20, this.y - 12, 40, 24);
@@ -359,13 +356,23 @@
       }
     }
 
+    class Airdrop {
+      constructor(x, y) { this.x = x; this.y = y; this.radius = 16; }
+      draw() {
+        ctx.fillStyle = '#e74c3c';
+        ctx.fillRect(this.x - 14, this.y - 14, 28, 28);
+        ctx.fillStyle = '#f1c40f';
+        ctx.fillRect(this.x - 14, this.y - 4, 28, 8);
+      }
+    }
+
     class LootDrop {
-      constructor(x, y, type) { this.x = x; this.y = y; this.type = type; this.radius = 8; }
+      constructor(x, y, type) { this.x = x; this.y = y; this.type = type; this.radius = 7; }
       draw() {
         ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        if (this.type === 'ammo') ctx.fillStyle = '#e67e22'; // Orange Ammo Box
-        else if (this.type === 'vest') ctx.fillStyle = '#2ecc71'; // Green Vest
-        else ctx.fillStyle = '#f1c40f'; // Gold Coin
+        if (this.type === 'ammo') ctx.fillStyle = '#e67e22';
+        else if (this.type === 'medkit') ctx.fillStyle = '#2ecc71';
+        else ctx.fillStyle = '#f1c40f';
         ctx.fill();
       }
     }
@@ -388,7 +395,8 @@
     function updateUI() {
       hpBar.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
       xpBar.style.width = `${(player.xp / player.nextXp) * 100}%`;
-      scoreText.innerText = score;
+      scoreText.innerText = kills;
+      aliveText.innerText = aliveCount;
       coinText.innerText = totalCoins + sessionCoins;
       ammoText.innerText = `${player.ammo}/${player.maxAmmo}`;
     }
@@ -414,7 +422,6 @@
       startGame();
     }
 
-    // SVG Vector Previews for Shop Cards (No Missing Images)
     function renderSkins() {
       skinCards.innerHTML = '';
       for (let key in SKINS) {
@@ -437,15 +444,15 @@
         card.onclick = () => {
           if (isUnlocked) {
             selectedSkin = key;
-            localStorage.setItem('bg_active_skin_v6', key);
+            localStorage.setItem('ff_active_skin_v1', key);
             renderSkins();
           } else if (totalCoins >= skin.cost) {
             totalCoins -= skin.cost;
             unlockedSkins.push(key);
             selectedSkin = key;
-            localStorage.setItem('bg_coins_v6', totalCoins.toString());
-            localStorage.setItem('bg_unlocked_skins_v6', JSON.stringify(unlockedSkins));
-            localStorage.setItem('bg_active_skin_v6', key);
+            localStorage.setItem('ff_coins_v1', totalCoins.toString());
+            localStorage.setItem('ff_skins_v1', JSON.stringify(unlockedSkins));
+            localStorage.setItem('ff_active_skin_v1', key);
             renderSkins();
           }
         };
@@ -475,15 +482,15 @@
         card.onclick = () => {
           if (isUnlocked) {
             selectedGun = key;
-            localStorage.setItem('bg_active_gun_v6', key);
+            localStorage.setItem('ff_active_gun_v1', key);
             renderGuns();
           } else if (totalCoins >= gun.cost) {
             totalCoins -= gun.cost;
             unlockedGuns.push(key);
             selectedGun = key;
-            localStorage.setItem('bg_coins_v6', totalCoins.toString());
-            localStorage.setItem('bg_unlocked_guns_v6', JSON.stringify(unlockedGuns));
-            localStorage.setItem('bg_active_gun_v6', key);
+            localStorage.setItem('ff_coins_v1', totalCoins.toString());
+            localStorage.setItem('ff_guns_v1', JSON.stringify(unlockedGuns));
+            localStorage.setItem('ff_active_gun_v1', key);
             renderGuns();
           }
         };
@@ -496,9 +503,10 @@
       upgradeCards.innerHTML = '';
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `<h3>Ammo Refill</h3><p>Restore full magazine</p>`;
+      card.innerHTML = `<h3>Airdrop Supply Refill</h3><p>Full Ammo & +30 HP Medkit</p>`;
       card.onclick = () => {
         player.ammo = player.maxAmmo;
+        player.hp = Math.min(player.maxHp, player.hp + 30);
         levelModal.style.display = 'none';
         isPaused = false;
         updateUI();
@@ -512,12 +520,14 @@
       isPaused = false;
     }
 
-    function gameOver() {
+    function gameOver(isWin = false) {
       isPlaying = false;
       totalCoins += sessionCoins;
-      localStorage.setItem('bg_coins_v6', totalCoins.toString());
+      localStorage.setItem('ff_coins_v1', totalCoins.toString());
       ui.style.display = 'none';
       controlsOverlay.style.display = 'none';
+      winTitle.innerText = isWin ? 'BOOYAH!' : 'ELIMINATED';
+      winTitle.style.color = isWin ? '#2ecc71' : '#ff4d4d';
       gameOverModal.style.display = 'flex';
     }
 
@@ -526,13 +536,18 @@
       ui.style.display = 'block';
       controlsOverlay.style.display = 'flex';
       player = new HumanSoldier(canvas.width / 2, canvas.height / 2, false);
-      bullets = []; enemies = []; lootDrops = []; barriers = [];
+      bullets = []; enemies = []; lootDrops = []; barriers = []; airdrops = [];
       
-      // Spawn Cover Sandbag Barriers
+      safeZoneRadius = Math.max(canvas.width, canvas.height);
+      safeZoneX = canvas.width / 2; safeZoneY = canvas.height / 2;
+
       barriers.push(new Barrier(canvas.width * 0.3, canvas.height * 0.4));
       barriers.push(new Barrier(canvas.width * 0.7, canvas.height * 0.6));
+      airdrops.push(new Airdrop(canvas.width * 0.5, canvas.height * 0.3));
 
-      score = 0; sessionCoins = 0;
+      for (let i = 0; i < 14; i++) spawnEnemy();
+
+      kills = 0; sessionCoins = 0; aliveCount = 15;
       isPlaying = true; isPaused = false;
       updateUI();
       requestAnimationFrame(gameLoop);
@@ -586,12 +601,25 @@
       if (!isPaused) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        spawnTimer++;
-        if (spawnTimer > 60) { spawnEnemy(); spawnTimer = 0; }
+        // Shrinking Safe Zone Ring
+        if (safeZoneRadius > 120) safeZoneRadius -= 0.15;
+        ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(safeZoneX, safeZoneY, safeZoneRadius, 0, Math.PI * 2); ctx.stroke();
+
+        // Safe Zone Damage
+        if (Math.hypot(player.x - safeZoneX, player.y - safeZoneY) > safeZoneRadius) {
+          player.hp -= 0.15;
+          zoneAlert.style.display = 'block';
+          updateUI();
+          if (player.hp <= 0) gameOver(false);
+        } else {
+          zoneAlert.style.display = 'none';
+        }
 
         player.update(); player.draw();
 
         for (let b of barriers) b.draw();
+        for (let a of airdrops) a.draw();
 
         // Bullets
         for (let i = bullets.length - 1; i >= 0; i--) {
@@ -607,14 +635,12 @@
               e.hp -= b.damage;
               bullets.splice(i, 1);
               if (e.hp <= 0) {
-                // Drop dynamic loot
-                const r = Math.random();
-                if (r < 0.4) lootDrops.push(new LootDrop(e.x, e.y, 'ammo'));
-                else if (r < 0.7) lootDrops.push(new LootDrop(e.x, e.y, 'vest'));
-                else lootDrops.push(new LootDrop(e.x, e.y, 'coin'));
-
                 enemies.splice(j, 1);
-                score += 10;
+                kills++; aliveCount--;
+                sessionCoins += 3;
+                lootDrops.push(new LootDrop(e.x, e.y, 'ammo'));
+                updateUI();
+                if (aliveCount <= 1) gameOver(true);
               }
               break;
             }
@@ -627,7 +653,7 @@
           if (!player.isDashing && Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
             player.hp -= e.damage * 0.03;
             updateUI();
-            if (player.hp <= 0) gameOver();
+            if (player.hp <= 0) gameOver(false);
           }
         }
 
@@ -636,10 +662,17 @@
           let l = lootDrops[i]; l.draw();
           if (Math.hypot(player.x - l.x, player.y - l.y) < player.radius + l.radius) {
             if (l.type === 'ammo') player.ammo = Math.min(player.maxAmmo, player.ammo + 15);
-            if (l.type === 'vest') player.hp = Math.min(player.maxHp, player.hp + 25);
-            if (l.type === 'coin') sessionCoins += 3;
             lootDrops.splice(i, 1);
             updateUI();
+          }
+        }
+
+        // Airdrop Pickups
+        for (let i = airdrops.length - 1; i >= 0; i--) {
+          let a = airdrops[i];
+          if (Math.hypot(player.x - a.x, player.y - a.y) < player.radius + a.radius) {
+            triggerLevelUp();
+            airdrops.splice(i, 1);
           }
         }
       }
